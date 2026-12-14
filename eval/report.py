@@ -482,9 +482,13 @@ def readme_block(results: dict[str, Any]) -> str:
                 rows,
             ),
             "",
+            "![Symbol recall@10 by configuration](docs/assets/recall_by_config.png)",
+            "",
             "Symbol-level MRR by intent:",
             "",
             _table(["Config", *INTENTS], intent_rows),
+            "",
+            "![MRR by intent and configuration](docs/assets/mrr_by_intent.png)",
             README_END,
         ]
     )

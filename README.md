@@ -8,9 +8,12 @@ answers with citations that are checked against the retrieved code.
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-![Demo](docs/assets/demo.gif)
+![Indexing the sample repository and asking three kinds of question](docs/assets/demo.gif)
 
-> Demo recording pending: `docs/assets/demo.gif` does not exist yet.
+*Recorded from real CLI runs on `tests/fixtures/sample_repo` with the `all-MiniLM-L6-v2`
+ONNX embedder: indexing, then a relational question answered from the call graph, a
+conceptual question answered by hybrid search plus graph neighbours (`+` rows), and a
+direct `callers` lookup.*
 
 ## Why
 
@@ -113,6 +116,8 @@ the top hits as extra context. [docs/retrieval.md](docs/retrieval.md) covers eve
 | E | + rerank | not run |  |  |  |  |
 | F | + router (rerank unavailable) | 0.985 | 0.903 | 0.924 | 0.985 | 1.1 / 13.8 |
 
+![Symbol recall@10 by configuration](docs/assets/recall_by_config.png)
+
 Symbol-level MRR by intent:
 
 | Config | SYMBOL_LOOKUP | RELATIONAL | CONCEPTUAL | USAGE |
@@ -122,6 +127,8 @@ Symbol-level MRR by intent:
 | C | 0.917 | 0.324 | 0.808 | 0.843 |
 | D | 0.917 | 0.324 | 0.808 | 0.843 |
 | F | 1.000 | 0.956 | 0.808 | 0.843 |
+
+![MRR by intent and configuration](docs/assets/mrr_by_intent.png)
 <!-- results:end -->
 
 Configurations add one component at a time: A fixed windows with dense search, B AST
