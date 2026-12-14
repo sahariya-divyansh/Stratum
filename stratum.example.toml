@@ -1,0 +1,43 @@
+# Copy to stratum.toml (or point STRATUM_CONFIG at another file). Environment variables
+# override anything set here; .env.example lists every setting with its default.
+
+data_dir = ".stratum"
+log_level = "INFO"
+
+[ingest]
+include = []                      # e.g. ["src/**", "docs/**"]; empty means everything supported
+max_file_bytes = 1_000_000
+
+[chunking]
+strategy = "ast"                  # "ast" or "fixed"
+max_chunk_tokens = 512
+min_chunk_tokens = 48
+
+[embedder]
+provider = "fastembed"            # fastembed | onnx | sentence-transformers | openai | hashing
+model = "jinaai/jina-embeddings-v2-base-code"
+batch_size = 32
+max_length = 512
+
+[vector_store]
+# url = "http://localhost:6333"   # unset: embedded Qdrant under data_dir
+
+[retrieval]
+rrf_k = 60
+dense_k = 30
+lexical_k = 30
+final_k = 10
+expand_top_n = 5
+expand_decay = 0.5
+rerank = false
+rerank_model = "BAAI/bge-reranker-base"
+context_budget_tokens = 6000
+
+[router]
+mode = "rules"                    # rules | llm | off
+
+[llm]
+provider = "openai"               # openai (any compatible endpoint) | anthropic | fake
+model = "gpt-4.1-mini"
+base_url = "https://api.openai.com/v1"
+max_tokens = 2048

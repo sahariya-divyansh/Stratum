@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked --all-groups --extra anthropic
+      - name: Ruff
+        run: |
+          uv run ruff check src tests eval
+          uv run ruff format --check src tests eval
+      - name: Mypy
+        run: uv run mypy
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: uv sync --locked --all-groups --extra anthropic
+      - name: Tests with coverage
+        run: >-
+          uv run pytest --cov=stratum --cov-report=term-missing
+          --cov-report=xml
+      - name: Coverage floor on ingest, graph, and retrieval
+        run: >-
+          uv run coverage report --fail-under=85
+          --include="src/stratum/ingest/*,src/stratum/graph/*,src/stratum/retrieval/*"
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: false
+          tags: stratum:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
