@@ -7,28 +7,31 @@ import type { Rig } from './rig.ts';
 
 /** The short interrogation that plays on the landing page. The person is simulated; the reading is not. */
 const SCRIPT: readonly { q: string; a: string; lie: boolean }[] = [
-  { q: 'How did you get here today?', a: 'By bus. It was late, so I stood the whole way.', lie: false },
   { q: 'Did you open the blue folder?', a: 'No.', lie: true },
-  { q: 'Who else has a key?', a: 'My sister. And the man who fixed the lift in March.', lie: false },
+  { q: 'How did you get here today?', a: 'By bus. It was late, so I stood the whole way.', lie: false },
   { q: 'Where were you at nine last night?', a: 'Home. Asleep.', lie: true },
-  { q: 'What was on your desk this morning?', a: 'Two files, cold tea, and a photo of my dog.', lie: false },
+  { q: 'Who else has a key?', a: 'My sister. And the man who fixed the lift in March.', lie: false },
   { q: 'What happened to the photographs?', a: 'What photographs?', lie: true },
+  { q: 'What was on your desk this morning?', a: 'Two files, cold tea, and a photo of my dog.', lie: false },
 ];
 const KNOWN = ['Is it raining?', 'What day is it?', 'What are you wearing on your feet?', 'What did you eat last?', 'What is your brother called?'];
 
-/** Someone with an unusually bad poker face, so the page has something to show. */
+/**
+ * A terrible liar, several times worse than average, so the page has something to show. The page says
+ * so. An average person mostly gets "can't tell".
+ */
 const TELLS: Partial<Record<CueId, number>> = {
-  pulse: 1.5,
-  breath: -0.9,
-  blinkDuring: -1.1,
-  blinkAfter: 0.8,
-  gaze: 0.1,
-  lips: 1.2,
-  brow: 1,
-  bursts: 0.4,
-  head: 0.3,
-  delay: 1.3,
-  length: -1.3,
+  pulse: 2.4,
+  breath: -1.4,
+  blinkDuring: -1.8,
+  blinkAfter: 1.3,
+  gaze: 0.2,
+  lips: 1.9,
+  brow: 1.6,
+  bursts: 0.6,
+  head: 0.5,
+  delay: 2,
+  length: -2,
 };
 
 export interface DemoEvents {

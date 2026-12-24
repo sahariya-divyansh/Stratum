@@ -14,87 +14,87 @@ None of this is unique to lying. Hard questions cause effort and accusations cau
 
 ## How much each sign is worth
 
-The largest review looked at 158 signs across 1,338 measurements. The typical effect was tiny: 0.10 on a scale where 0.8 counts as large. Only a handful passed 0.40 [5]. Liars said less, gave fewer details, had larger pupils and tenser voices, and pressed their lips together slightly more.
+The largest review looked at 158 signs across 1,338 measurements. The typical effect was tiny: 0.10 on a scale where 0.8 counts as large. Only 3 of the 88 best-studied signs passed 0.40 [5]. Liars said less, gave fewer details, had larger pupils and tenser voices, and pressed their lips together slightly more.
 
-Even those numbers may be too high. A 2019 simulation showed that small studies plus a preference for exciting results could produce the published record even if no sign worked at all [6].
+Even those numbers may be too high. A 2019 simulation showed that small studies plus a preference for exciting results could produce the published record even if no sign worked at all [6] [7].
 
-Combining signs helps. Across 144 results, the best combinations separated lies from truths about 68% of the time [7].
+Combining signs helps. Across 144 results, the best combinations separated lies from truths about 68% of the time [8]. People left to their own judgement manage 54%, and professionals do no better [9].
 
 **What it changed here:** Every sign starts from its published strength or a little below it, and none can decide a reading alone.
 
 ## Signs that don’t work
 
-Looking away. People in 58 countries name it as the mark of a liar [8]. Measured across 32 studies, eye contact differs by 0.01 [5].
+Looking away. People in 58 countries name it as the mark of a liar [10]. Measured 32 separate times, eye contact differs by 0.01 on average [5].
 
-Looking up and to the right. Three separate studies found nothing [9].
+Looking up and to the right. Three separate studies found nothing [11].
 
-Micro-expressions. They are rare, they show up in honest people as well [10], and training people to spot them left accuracy slightly below chance [11]. In 70 filmed interviews a detector for them also scored at chance [12].
+Micro-expressions. They are rare, they show up in honest people as well [12], and training people to spot them left accuracy slightly below chance [13]. In 70 filmed interviews a detector for them also scored at chance [14].
 
-Stress in the voice. Two commercial programs were tested on 319 people in a jail and did no better than guessing [13].
+Stress in the voice. Two commercial programs were tested on 319 people in a jail and did no better than guessing [15].
 
 **What it changed here:** Looking away and flashes of expression are shown on screen, because people expect them, and given almost no weight.
 
 ## What a camera can see
 
-Each heartbeat pushes a little more blood into the skin and changes its colour by less than one percent. The method used here removes lighting and movement and keeps what is left [14]. On standard test videos it is off by about 4 beats a minute. On hand-held phone videos with mixed light and skin tones it is off by about 12 [15].
+Each heartbeat pushes a little more blood into the skin and changes its colour by less than one percent. The method used here removes lighting and movement and keeps what is left [16]. On standard test videos it is off by about 4 beats a minute. On phone videos with mixed light, movement and skin tones it is off by about 12 [17]. Shorter windows and careful settings bring the easy case down to 1 or 2 [18].
 
-The spot between the eyebrows beat 27 other parts of the face for this, during both movement and mental tasks [16].
+The spot between the eyebrows beat 27 other parts of the face for this, during both movement and mental tasks [19].
 
-Darker skin reflects less light, so the signal is weaker and the error is larger. One comparison reports errors rising from about 5 beats a minute on light skin to 14 on dark skin with methods like this one [17].
+Darker skin reflects less light, so the signal is weaker and the error is larger. One comparison reports errors rising from about 5 beats a minute on light skin to 14 on dark skin with methods like this one [20] [21].
 
-Blinks are easy to count from the shape of the eyelids [18]. Where someone is looking is harder: webcams miss by 1.4 to 4 degrees [19]. Pupil size, one of the better signs, can’t be measured reliably with an ordinary camera in dark brown eyes.
+Blinks are easy to count from the shape of the eyelids [22]. Where someone is looking is harder: webcams miss by 1.4 to 4 degrees [23]. Pupil size, one of the better signs, can’t be read reliably with an ordinary camera in dark brown eyes.
 
 **What it changed here:** It scores its own confidence in the pulse and ignores it when the light is poor. A heart-rate strap can take over, which removes the skin-tone problem.
 
 ## How well machines have done
 
-Published claims run from 51% to 100% [20]. The high ones rarely survive a change of scene. In a 2026 international challenge, models were tested on people and settings they had not seen. The winner reached 71%, second place 58% and third 57% [21]. When models trained on one public dataset were tested on another, the best combination averaged 59% [22].
+Published claims run from 51% to 100% [24], and a review of 28 face-based systems found that many never explain why they chose the features they did [25]. The high ones rarely survive a change of scene. In a 2026 international challenge, models were tested on people and settings they had not seen. The winner reached 71%, second place 58% and third 57% [26]. When models trained on one public dataset were tested on another, the best combination averaged 59% [27]. Big video-and-language models struggle with the visual side too [28].
 
-Part of the problem is the data. The most used courtroom dataset has 121 clips, and a model that only guesses whether the speaker is a man or a woman does about as well on it as published lie detectors [23].
+Part of the problem is the data. The most used courtroom dataset has 121 clips, and a model that only guesses whether the speaker is a man or a woman does about as well on it as published lie detectors [29] [30]. Newer collections use game shows, where the stakes are laughs [31].
 
-The study closest to this project filmed 70 people through 24 questions each. Pulse from the camera sorted lies from truths 63.4% of the time [12]. By my count from its numbers, always answering “truth” would have scored 57%. A smaller 2026 study reached 66.7% [24].
+The study closest to this project filmed 70 people through 24 questions each. Pulse from the camera sorted lies from truths 63.4% of the time [14]. Counting from the paper’s own numbers, always answering “truth” would have scored 57%. A smaller 2026 study reached 66.7% [32].
 
-Text is no easier. A review of 25 years and 6,136 models put the average at 74% and found that large language models had not raised it. The authors see a ceiling at 70 to 75% [25].
+Text is no easier. A review of 25 years and 6,136 models put the average at 74% and found that large language models had not raised it. The authors see a ceiling at 70 to 75% [33].
 
 **What it changed here:** If this tool ever shows 95% accuracy, something is wrong with the test. The practice mode scores it on you, with answers it has never seen.
 
 ## Asking the right way beats watching harder
 
-The best-supported method doesn’t ask “did you do it?”. It shows a detail only a guilty person would recognise, hidden among similar ones, and checks whether the body singles it out [26]. Under good lab conditions it wrongly accuses about 4% of innocent people and misses about 17% of guilty ones [27]. Those numbers come from wired sensors, not a camera.
+The best-supported method doesn’t ask “did you do it?”. It shows a detail only a guilty person would recognise, hidden among similar ones, and checks whether the body singles it out [34]. Under good lab conditions it wrongly accuses about 4% of innocent people and misses about 17% of guilty ones [35]. Those numbers come from wired sensors, not a camera. The ordinary polygraph, which compares accusing questions with embarrassing ones, still has no agreed error rate [36].
 
 It has a second advantage. Innocent people have no reason to react more to one item than another, so the chance of a false alarm can be worked out from the shuffled order alone.
 
-In open conversation, one habit helps listeners more than any other: ignore the face and judge only how much detail there is. Nine studies found that people who did this beat people who used everything they noticed [28].
+In open conversation, one habit helps listeners more than any other: ignore the face and judge only how much detail there is. Nine studies found that people who did this beat people who used everything they noticed [37].
 
-Surprise questions and telling a story backwards may help too. One review put them at 71% against 56% for ordinary questioning [29]. Later reviews found a benefit of only a few points [30] [31].
+Surprise questions and telling a story backwards may help too. One review put them at 71% against 56% for ordinary questioning [38]. Later reviews found a benefit of only a few points [39] [40]. Asking for details that can be checked has some support [41].
 
 **What it changed here:** The hidden-word test is built this way and works out its own chance of a false alarm. In interviews it suggests the next question and lets you rate the detail yourself.
 
 ## Who gets misread
 
-Autistic adults telling the truth were seen as more deceptive than other people by 1,410 viewers. No single behaviour explained it [32]. Nervous people, people who are ill or tired, and people speaking a second language face the same risk.
+Autistic adults telling the truth were seen as more deceptive than other people by 1,410 viewers. No single behaviour explained it [42]. Nervous people, people who are ill or tired, and people speaking a second language face the same risk.
 
-Culture matters less than people think for the signs themselves. Whole-body movement went with guilt in both South Asian and White British volunteers [33], and lies sounded thinner in Hindi and in English [34]. How people talk in a second language does shift, which can fool a listener.
+Culture matters less than people think for the signs themselves. Whole-body movement went with guilt in both South Asian and White British volunteers [43], and lies sounded thinner in Hindi and in English [44]. How people talk in a second language does shift, which can fool a listener.
 
-Being told that a machine suspects someone changes behaviour. People who ask for its opinion tend to accuse when it does [35].
+Being told that a machine suspects someone changes behaviour. People who ask for its opinion tend to accuse when it does [45], while others overrule it exactly when it is most sure [46].
 
-Rare lies make everything worse. If 1 person in 20 lies, even a fairly good detector mostly accuses honest people. The US National Research Council warned about exactly this when it reviewed the polygraph [36].
+Rare lies make everything worse. Most people tell few lies, and a small group tells most of them [47]. If 1 person in 20 lies, even a fairly good detector mostly accuses honest people. The US National Research Council warned about exactly this when it reviewed the polygraph [48] [49].
 
 **What it changed here:** Every reading that leans toward a lie comes with an innocent explanation, and the accuracy page lets you see who gets accused when lies are rare.
 
 ## What the law says
 
-India. In Selvi v State of Karnataka (2010) the Supreme Court held that forcing someone to take a polygraph, brain-mapping or narco test breaks the right against self-incrimination in Article 20(3). A volunteer still gets safeguards [37].
+India. In Selvi v State of Karnataka (2010) the Supreme Court held that forcing someone to take a polygraph, brain-mapping or narco test breaks the right against self-incrimination in Article 20(3). A volunteer still gets safeguards [50].
 
-European Union. Since February 2025 it is illegal to use AI to infer emotions at work or in schools, apart from medical and safety uses. Lie detectors used by police or at borders count as high risk [38].
+European Union. Since February 2025 it is illegal to use AI to infer emotions at work or in schools, apart from medical and safety uses. Lie detectors used by police or at borders count as high risk [51].
 
-The record so far is not encouraging. A European border trial flagged a reporter who had answered every question honestly, marking four of sixteen answers as false [39].
+The record so far is not encouraging. A European border trial flagged a reporter who had answered every question honestly, marking four of sixteen answers as false [52]. Its developers had tested it on 32 people [53] [54].
 
 **What it changed here:** The interview asks for the other person’s agreement before the camera starts. It isn’t built for hiring, policing, schools or borders.
 
 ## Tools like this one
 
-Truthsayer is a free Python program from 2022 that reads pulse, blinks, gaze and lips and compares them with a baseline [40]. LiarLiar sells something similar for video calls without publishing test results [41]. EyeDetect tracks the eyes with special hardware and claims about 86%, and critics point out that the supporting studies come from people connected to the company [42].
+Truthsayer is a free Python program from 2022 that reads pulse, blinks, gaze and lips and compares them with a baseline [55]. LiarLiar sells something similar for video calls, with no published test results that we could find [56]. EyeDetect tracks the eyes with special hardware and claims about 86%, and critics point out that the supporting studies come from people connected to the company [57].
 
 What is different here: it works out a real chance level for each test, learns one person’s own tells, publishes simulated results including the ones that make it look bad, and says “can’t tell” most of the time.
 
@@ -102,9 +102,9 @@ What is different here: it works out a real chance level for each test, learns o
 
 ## Why it is called Ashwatthama
 
-In the Drona Parva, Yudhishthira tells Drona clearly that Ashwatthama is dead and then, too quietly to hear, adds the word elephant. Until that moment his chariot had stayed four fingers above the earth. After it, his horses touched the ground [43]. In the critical edition the line is 7.164.106.
+In the Drona Parva, Yudhishthira tells Drona clearly that Ashwatthama is dead and then, too quietly to hear, adds the word elephant. Until that moment his chariot had stayed four fingers above the earth. After it, his horses touched the ground [58]. In the critical edition the line is 7.164.106.
 
-Ashwatthama is also said to have been born with a gem on his forehead [44]. By coincidence that is where a camera reads the pulse best.
+Ashwatthama is also said to have been born with a gem on his forehead [59]. By coincidence that is where a camera reads the pulse best.
 
 **What it changed here:** The wheel on screen floats four fingers high for an honest reading and comes down as the reading leans the other way.
 
@@ -114,28 +114,28 @@ These numbers are the engine’s starting beliefs and the simulator’s world. "
 
 | Sign | Shift | Spread | Why | Sources |
 |---|---|---|---|---|
-| Heart rate during the answer | +0.4 | 0.45 | In 70 recorded interviews, pulse alone sorted lies from truths 63.4% of the time. It was the best camera sign tested, and adding eye movements did not improve it. | [12] [24] |
-| Breathing before the answer | -0.15 | 0.35 | Holding back an answer quiets the breath. The evidence is strong for silent hidden-knowledge tests and much thinner for open interviews, so it counts for little here. | [26] [3] |
-| Blinks during the answer | -0.2 | 0.4 | Mental effort suppresses blinking. Two studies found fewer blinks during lies, but the big meta-analysis found a tiny change in the other direction. | [45] [46] [5] |
-| Blinks just after the answer | +0.12 | 0.35 | One study saw a burst of blinks once the lie was over. A later study could not repeat it. | [45] [46] |
-| Looking away | +0.03 | 0.15 | People in 58 countries say liars look away. Measured properly, the difference is almost nothing, so this is shown but barely counted. | [5] [8] [9] |
+| Heart rate during the answer | +0.4 | 0.45 | In 70 recorded interviews, pulse alone sorted lies from truths 63.4% of the time. It was the best camera sign tested, and adding eye movements did not improve it. | [14] [32] |
+| Breathing before the answer | -0.15 | 0.35 | Holding back an answer quiets the breath. The evidence is strong for silent hidden-knowledge tests and much thinner for open interviews, so it counts for little here. | [34] [3] |
+| Blinks during the answer | -0.2 | 0.4 | Mental effort suppresses blinking. Two studies found fewer blinks during lies, but the big meta-analysis found a tiny change in the other direction. | [60] [61] [5] |
+| Blinks just after the answer | +0.12 | 0.35 | One study saw a burst of blinks once the lie was over. A later study could not repeat it. | [60] [61] |
+| Looking away | +0.03 | 0.15 | People in 58 countries say liars look away. Measured properly, the difference is almost nothing, so this is shown but barely counted. | [5] [10] [11] |
 | Pressed lips | +0.16 | 0.3 | One of the few facial signs that held up across studies, though it is small. | [5] |
-| Brow movement | +0.12 | 0.4 | Muscle sensors found that some people leak through the brow and others through the cheeks. Which one differs by person, so this only becomes useful after the practice test. | [47] |
-| Flashes of expression | 0 | 0.15 | Famous from television, but at chance level when tested. Shown for interest and given no weight. | [12] [10] [11] |
-| Head movement | +0.08 | 0.4 | Studies disagree. Motion-capture suits found liars move more, while a meta-analysis found slightly less nodding. | [33] [48] |
-| Pause before answering | +0.18 | 0.4 | Making something up takes time. The effect fades or reverses when the lie was prepared, which is why surprise questions work better. | [49] [5] [2] |
+| Brow movement | +0.12 | 0.4 | Muscle sensors found that some people leak through the brow and others through the cheeks. Which one differs by person, so this only becomes useful after the practice test. | [62] |
+| Flashes of expression | 0 | 0.15 | Famous from television, but at chance level when tested. Shown for interest and given no weight. | [14] [12] [13] |
+| Head movement | +0.08 | 0.4 | Studies disagree. Motion-capture suits found liars move more, while a meta-analysis found slightly less nodding. | [43] [63] |
+| Pause before answering | +0.18 | 0.4 | Making something up takes time. The effect fades or reverses when the lie was prepared, which is why surprise questions work better. | [64] [5] [2] |
 | Length of the answer | -0.35 | 0.4 | Liars say less. This is one of the larger effects in the biggest review of the field. | [5] |
-| Skin conductance (sensor) | +0.55 | 0.45 | The strongest body signal in hidden-knowledge research. Needs a finger sensor. | [26] |
-| Richness of detail (your rating) | -0.45 | 0.4 | The best single sign for a human listener. Nine studies found that people who judged only the amount of detail beat people who went with their gut. | [28] [5] |
+| Skin conductance (sensor) | +0.55 | 0.45 | The strongest body signal in hidden-knowledge research. Needs a finger sensor. | [34] |
+| Richness of detail (your rating) | -0.45 | 0.4 | The best single sign for a human listener. Nine studies found that people who judged only the amount of detail beat people who went with their gut. | [37] [5] |
 
 For the hidden-word test, per showing of the hidden word:
 
 | Sign | Shift | Spread | Why | Sources |
 |---|---|---|---|---|
-| Heart slows | -0.36 | 0.2 | Holding back recognition slows the heart for up to 15 seconds. | [26] [3] [50] |
-| Breath quiets | -0.46 | 0.22 | Breathing gets slower and shallower for about ten seconds. | [26] [3] |
-| Blinks pause | -0.1 | 0.2 | Familiar things hold back the next blink. Found in some labs and not in others, so it counts for little. | [51] [52] [53] |
-| Skin conductance jumps | +0.68 | 0.28 | The classic sign. Needs a finger sensor. | [26] |
+| Heart slows | -0.36 | 0.2 | Holding back recognition slows the heart for up to 15 seconds. | [34] [3] [65] |
+| Breath quiets | -0.46 | 0.22 | Breathing gets slower and shallower for about ten seconds. | [34] [3] |
+| Blinks pause | -0.1 | 0.2 | Familiar things hold back the next blink. Found in some labs and not in others, so it counts for little. | [66] [67] [68] [69] |
+| Skin conductance jumps | +0.68 | 0.28 | The classic sign. Needs a finger sensor. | [34] |
 
 ## Sources
 
@@ -147,67 +147,66 @@ Papers marked "full" were read in full. The rest were read as abstracts and quot
 4. Suchotzki, Gamer (2024). [Detecting deception with artificial intelligence: promises and perils](https://www.uni-wuerzburg.de/en/news-and-events/news/detail/news/vorsicht-bei-ki-erkennung-von-luegen/). Trends in Cognitive Sciences 28.
 5. DePaulo, Lindsay, Malone, Muhlenbruck, Charlton, Cooper (2003). [Cues to deception](http://www.cs.columbia.edu/~julia/papers/depaulo03.pdf). Psychological Bulletin 129.
 6. Luke (2019). [Lessons from Pinocchio: cues to deception may be highly exaggerated](https://pubmed.ncbi.nlm.nih.gov/31173537/). Perspectives on Psychological Science.
-7. Hartwig, Bond (2014). [Lie detection from multiple cues: a meta-analysis](https://onlinelibrary.wiley.com/doi/abs/10.1002/acp.3052). Applied Cognitive Psychology 28.
-8. Global Deception Research Team (2006). [A world of lies](https://pmc.ncbi.nlm.nih.gov/articles/PMC2957901). Journal of Cross-Cultural Psychology 37.
-9. Wiseman and colleagues (2012). [The eyes don’t have it: lie detection and neuro-linguistic programming](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3394779/). PLoS ONE 7.
-10. Burgoon (2018). [Microexpressions are not the best way to catch a liar](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6158306/). Frontiers in Psychology 9.
-11. Jordan and colleagues (2019). [A test of the micro-expressions training tool: does it improve lie detection?](https://pure.hud.ac.uk/en/publications/a-test-of-the-micro-expressions-training-tool-does-it-improve-lie/). Journal of Investigative Psychology and Offender Profiling.
-12. Speth, Vance, Czajka, Bowyer, Wright, Flynn (2021). [Deception detection and remote physiological monitoring: a dataset and baseline experimental results](https://arxiv.org/abs/2106.06583). IJCB. Read in full.
-13. Damphousse and colleagues (2007). [Assessing the validity of voice stress analysis tools in a jail setting](https://www.ojp.gov/ncjrs/virtual-library/abstracts/assessing-validity-voice-stress-analysis-tools-jail-setting). US National Institute of Justice.
-14. Wang, den Brinker, Stuijk, de Haan (2017). [Algorithmic principles of remote PPG](https://doi.org/10.1109/TBME.2016.2609282). IEEE Transactions on Biomedical Engineering 64.
-15. Liu and colleagues (2022). [rPPG-Toolbox: deep remote PPG toolbox](https://arxiv.org/abs/2210.00716). arXiv. Read in full.
-16. Li, Elgendi, Menon (2024). [Optimal facial regions for remote heart rate measurement during physical and cognitive activities](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12912399/). npj Cardiovascular Health.
-17. Bondarenko, Menon, Elgendi (2025). [Demographic bias in public remote photoplethysmography datasets](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12491395/). npj Digital Medicine.
-18. Soukupová, Čech (2016). [Real-time eye blink detection using facial landmarks](https://vision.fe.uni-lj.si/cvww2016/proceedings/papers/05.pdf). Computer Vision Winter Workshop.
-19. Webcam eye-tracking validation (2023). [Deep-learning webcam eye tracking for online research](https://link.springer.com/10.3758/s13428-023-02190-6). Behavior Research Methods.
-20. Constâncio and colleagues (2023). [Deception detection with machine learning: a systematic review and statistical analysis](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9910662/). PLoS ONE 18.
-21. Zhu and colleagues (2026). [SVC 2026: the second multimodal deception detection challenge](https://arxiv.org/abs/2604.05748). arXiv. Read in full.
-22. Guo and colleagues (2024). [Benchmarking cross-domain audio-visual deception detection](https://arxiv.org/abs/2405.06995). arXiv. Read in full.
-23. Mambreyan, Punskaya, Gunes (2022). [Dataset bias in deception detection](https://ieeexplore.ieee.org/document/9956151/). ICPR.
-24. CHI extended abstract (2026). [Lie to Me: investigating remote deception detection through rPPG and LLM analysis](https://doi.org/10.1145/3772363.3798519). CHI 2026.
-25. Loconte, Festor, Fatjanova, Bolkvadze, Kleinberg (2026). [A persistent accuracy ceiling in automated verbal deception detection](https://arxiv.org/abs/2610.12118). arXiv. Read in full.
-26. Meijer, klein Selle, Elber, Ben-Shakhar (2014). [Memory detection with the Concealed Information Test: a meta-analysis](https://onlinelibrary.wiley.com/doi/10.1111/psyp.12239). Psychophysiology 51.
-27. Ben-Shakhar, Elaad (2003). [The validity of psychophysiological detection of information with the Guilty Knowledge Test](https://www.openu.ac.il/personal_sites/gershon-ben-shakhar/B&EJAP03.pdf). Journal of Applied Psychology.
-28. Verschuere and colleagues (2023). [The use-the-best heuristic facilitates deception detection](https://www.nature.com/articles/s41562-023-01556-2). Nature Human Behaviour 7.
-29. Vrij, Fisher, Blank (2017). [A cognitive approach to lie detection: a meta-analysis](https://www.semanticscholar.org/paper/A-cognitive-approach-to-lie-detection:-A-Vrij-Fisher/ba7feb8d5c35bcbf6b4d79b8e0fb4d59ce9ad34b). Legal and Criminological Psychology 22.
-30. Levine, Blair, Carpenter (2018). [A critical look at meta-analytic evidence for the cognitive approach to lie detection](https://bpspsychub.onlinelibrary.wiley.com/doi/10.1111/lcrp.12115). Legal and Criminological Psychology 23.
-31. Mac Giolla, Luke (2021). [Does the cognitive approach to lie detection improve the accuracy of human observers?](https://onlinelibrary.wiley.com/doi/full/10.1002/acp.3777). Applied Cognitive Psychology 35.
-32. Lim, Young, Brewer (2021). [Autistic adults may be erroneously perceived as deceptive and lacking credibility](https://pmc.ncbi.nlm.nih.gov/articles/PMC8813809/). Journal of Autism and Developmental Disorders.
-33. van der Zee, Poppe, Taylor, Anderson (2019). [To freeze or not to freeze: a culture-sensitive motion capture approach to detecting deceit](https://research.utwente.nl/en/publications/to-freeze-or-not-to-freeze-a-culture-sensitive-motion-capture-app/). PLoS ONE.
-34. Dando, Taylor, Sandham (2023). [Cross cultural verbal cues to deception: truth and lies in first and second language forensic interview contexts](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10267829/). Frontiers in Psychology 14.
-35. von Schenk, Klockmann, Bonnefon, Rahwan, Köbis (2024). [Lie detection algorithms disrupt the social dynamics of accusation behavior](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11302104/). iScience.
-36. US National Research Council (2003). [The polygraph and lie detection](https://www.nationalacademies.org/read/10420/chapter/7). National Academies Press.
-37. Supreme Court of India (2010). [Selvi and others v State of Karnataka](https://main.sci.gov.in/pdf/aorexam/leading_cases/26.pdf). Judgment.
-38. European Commission (2025). [AI Act, Article 5 and Annex III](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-5). AI Act Service Desk.
-39. The Intercept (2019). [We tested Europe’s new lie detector for travelers and immediately triggered a false positive](https://theintercept.com/2019/07/26/europe-border-control-ai-lie-detector/). News.
-40. Everything Is Hacked (2022). [Truthsayer: remote lie detector and heart rate monitor](https://github.com/everythingishacked/Truthsayer). GitHub.
-41. LiarLiar.ai (n.d.). [AI lie detector and heart rate monitor](https://liarliar.ai/). Product site.
-42. Nextgov (2018). [US Customs and Border Protection is using retinal scans to try to catch liars](https://www.nextgov.com/emerging-tech/2018/12/us-customs-and-border-protection-using-retinal-scans-try-catch-liars/153541/). News.
-43. Ganguli (translator) (1883-1896). [The Mahabharata, Drona Parva, section 191](https://sacred-texts.com/hin/m07/m07187.htm). Sacred Texts.
-44. Amar Chitra Katha (n.d.). [Ashwatthama’s gem](https://www.amarchitrakatha.com/mythologies/ashwatthamas-gem/). Article.
-45. Leal, Vrij (2008). [Blinking during and after lying](https://link.springer.com/doi/10.1007/s10919-008-0051-0). Journal of Nonverbal Behavior 32.
-46. Perelman (2014). [Detecting deception via eyeblink frequency modulation](https://peerj.com/articles/260). PeerJ 2.
-47. Shuster and colleagues (2021). [Lie to my face: an electromyography approach to the study of deceptive behavior](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8671780/). Brain and Behavior.
-48. Sporer, Schwandt (2007). [Moderators of nonverbal indicators of deception](https://psycnet.apa.org/record/2007-01724-001). Psychology, Public Policy, and Law 13.
-49. Sporer, Schwandt (2006). [Paraverbal indicators of deception: a meta-analytic synthesis](https://onlinelibrary.wiley.com/doi/10.1002/acp.1190). Applied Cognitive Psychology 20.
-50. Frontiers research review (2012). [Heart rate and other autonomic responses to concealed information](https://www.frontiersin.org/articles/10.3389/fnhum.2012.00308/full). Frontiers in Human Neuroscience.
-51. Rosenzweig, Bonneh (2019). [Familiarity revealed by involuntary eye movements on the fringe of awareness](https://www.nature.com/articles/s41598-019-39889-6). Scientific Reports 9.
-52. Rosenzweig, Bonneh (2020). [Concealed information revealed by involuntary eye movements in a mock terror experiment](https://pubmed.ncbi.nlm.nih.gov/32873884/). Scientific Reports 10.
-53. klein Selle and colleagues (2023). [A new theoretical perspective on concealed information detection](https://onlinelibrary.wiley.com/doi/10.1111/psyp.14187). Psychophysiology.
-54. Serota, Levine, Boster (2010). [The prevalence of lying in America](https://oakland.edu/Assets/upload/docs/News/2014/Serota-et-al-Prevalence-of-Lying-2010.pdf). Human Communication Research.
-55. Bond, DePaulo (2006). [Accuracy of deception judgments](https://pubmed.ncbi.nlm.nih.gov/16859438/). Personality and Social Psychology Review 10.
-56. Gelman (2019). [Don’t believe people who say they can look at your face and tell that you’re lying](https://statmodeling.stat.columbia.edu/2019/12/01/dont-believe-people-who-say-they-can-look-at-your-face-and-tell-that-youre-lying/). Statistical Modeling (blog).
-57. RSVP study (2023). [Concealed information detection in rapid serial visual presentation with oculomotor measures](https://www.researchgate.net/publication/374784890_Concealed_information_detection_in_rapid_serial_visual_presentation_with_oculomotor_measures). Preprint.
-58. Lancry-Dayan, Nahari, Ben-Shakhar, Pertzov (2018). [Do you know him? Gaze dynamics toward familiar faces on a Concealed Information Test](https://cris.huji.ac.il/en/publications/do-you-know-him-gaze-dynamics-toward-familiar-faces-on-a-conceale/). Journal of Applied Research in Memory and Cognition 7.
-59. Iacono, Ben-Shakhar (2019). [Current status of forensic lie detection with the comparison question technique](https://cris.huji.ac.il/en/publications/current-status-of-forensic-lie-detection-with-the-comparison-ques/). Law and Human Behavior.
-60. Palena, Caso, Vrij, Nahari (2021). [The verifiability approach: a meta-analysis](https://researchportal.port.ac.uk/en/publications/the-verifiability-approach-a-meta-analysis/). Journal of Applied Research in Memory and Cognition.
-61. PRISM authors (2025). [Adaptive parameter optimization for robust remote photoplethysmography](https://arxiv.org/abs/2511.21903). arXiv. Read in full.
-62. Dasari, Arul Prakash, Jeni, Tucker (2021). [Evaluation of biases in remote photoplethysmography methods](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8175478/). npj Digital Medicine.
-63. Guo and colleagues (2023). [Audio-visual deception detection: DOLOS dataset and parameter-efficient crossmodal learning](https://arxiv.org/abs/2303.12745). ICCV. Read in full.
-64. Camara and colleagues (2022). [Can lies be faked? Comparing low-stakes and high-stakes deception video datasets](https://arxiv.org/abs/2211.13035). arXiv. Read in full.
-65. Delmas, Denault, Burgoon, Dunbar (2024). [A review of automatic lie detection from facial features](https://link.springer.com/article/10.1007/s10919-024-00451-2). Journal of Nonverbal Behavior 48.
-66. Miah, Anika, Shi, Huang (2025). [Hidden in plain sight: evaluation of the deception detection capabilities of LLMs in multimodal settings](https://arxiv.org/abs/2506.09424). ACL. Read in full.
-67. Loconte, Monaro, Pietrini, Verschuere, Kleinberg (2025). [Humans incorrectly reject confident accusatory AI judgments](https://arxiv.org/abs/2512.02848). arXiv. Read in full.
-68. MIT Technology Review (2020). [Lie detectors have always been suspect. AI has made the problem worse](https://www.technologyreview.com/2020/03/13/905323/ai-lie-detectors-polygraph-silent-talker-iborderctrl-converus-neuroid/). News.
-69. Sánchez-Monedero, Dencik (2019). [The politics of deceptive borders: “biomarkers of deceit” and the case of iBorderCtrl](https://arxiv.org/abs/1911.09156). arXiv. Read in full.
-70. American Psychological Association (n.d.). [Do “lie detectors” work? What psychological science says about polygraphs](https://www.apa.org/topics/cognitive-neuroscience/polygraph). APA.
+7. Gelman (2019). [Don’t believe people who say they can look at your face and tell that you’re lying](https://statmodeling.stat.columbia.edu/2019/12/01/dont-believe-people-who-say-they-can-look-at-your-face-and-tell-that-youre-lying/). Statistical Modeling (blog).
+8. Hartwig, Bond (2014). [Lie detection from multiple cues: a meta-analysis](https://onlinelibrary.wiley.com/doi/abs/10.1002/acp.3052). Applied Cognitive Psychology 28.
+9. Bond, DePaulo (2006). [Accuracy of deception judgments](https://pubmed.ncbi.nlm.nih.gov/16859438/). Personality and Social Psychology Review 10.
+10. Global Deception Research Team (2006). [A world of lies](https://pmc.ncbi.nlm.nih.gov/articles/PMC2957901). Journal of Cross-Cultural Psychology 37.
+11. Wiseman and colleagues (2012). [The eyes don’t have it: lie detection and neuro-linguistic programming](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3394779/). PLoS ONE 7.
+12. Burgoon (2018). [Microexpressions are not the best way to catch a liar](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6158306/). Frontiers in Psychology 9.
+13. Jordan and colleagues (2019). [A test of the micro-expressions training tool: does it improve lie detection?](https://pure.hud.ac.uk/en/publications/a-test-of-the-micro-expressions-training-tool-does-it-improve-lie/). Journal of Investigative Psychology and Offender Profiling.
+14. Speth, Vance, Czajka, Bowyer, Wright, Flynn (2021). [Deception detection and remote physiological monitoring: a dataset and baseline experimental results](https://arxiv.org/abs/2106.06583). IJCB. Read in full.
+15. Damphousse and colleagues (2007). [Assessing the validity of voice stress analysis tools in a jail setting](https://www.ojp.gov/ncjrs/virtual-library/abstracts/assessing-validity-voice-stress-analysis-tools-jail-setting). US National Institute of Justice.
+16. Wang, den Brinker, Stuijk, de Haan (2017). [Algorithmic principles of remote PPG](https://doi.org/10.1109/TBME.2016.2609282). IEEE Transactions on Biomedical Engineering 64.
+17. Liu and colleagues (2022). [rPPG-Toolbox: deep remote PPG toolbox](https://arxiv.org/abs/2210.00716). arXiv. Read in full.
+18. PRISM authors (2025). [Adaptive parameter optimization for robust remote photoplethysmography](https://arxiv.org/abs/2511.21903). arXiv. Read in full.
+19. Li, Elgendi, Menon (2024). [Optimal facial regions for remote heart rate measurement during physical and cognitive activities](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12912399/). npj Cardiovascular Health.
+20. Bondarenko, Menon, Elgendi (2025). [Demographic bias in public remote photoplethysmography datasets](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12491395/). npj Digital Medicine.
+21. Dasari, Arul Prakash, Jeni, Tucker (2021). [Evaluation of biases in remote photoplethysmography methods](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8175478/). npj Digital Medicine.
+22. Soukupová, Čech (2016). [Real-time eye blink detection using facial landmarks](https://vision.fe.uni-lj.si/cvww2016/proceedings/papers/05.pdf). Computer Vision Winter Workshop.
+23. Webcam eye-tracking validation (2023). [Deep-learning webcam eye tracking for online research](https://link.springer.com/10.3758/s13428-023-02190-6). Behavior Research Methods.
+24. Constâncio and colleagues (2023). [Deception detection with machine learning: a systematic review and statistical analysis](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9910662/). PLoS ONE 18.
+25. Delmas, Denault, Burgoon, Dunbar (2024). [A review of automatic lie detection from facial features](https://link.springer.com/article/10.1007/s10919-024-00451-2). Journal of Nonverbal Behavior 48.
+26. Zhu and colleagues (2026). [SVC 2026: the second multimodal deception detection challenge](https://arxiv.org/abs/2604.05748). arXiv. Read in full.
+27. Guo and colleagues (2024). [Benchmarking cross-domain audio-visual deception detection](https://arxiv.org/abs/2405.06995). arXiv. Read in full.
+28. Miah, Anika, Shi, Huang (2025). [Hidden in plain sight: evaluation of the deception detection capabilities of LLMs in multimodal settings](https://arxiv.org/abs/2506.09424). ACL. Read in full.
+29. Mambreyan, Punskaya, Gunes (2022). [Dataset bias in deception detection](https://ieeexplore.ieee.org/document/9956151/). ICPR.
+30. Camara and colleagues (2022). [Can lies be faked? Comparing low-stakes and high-stakes deception video datasets](https://arxiv.org/abs/2211.13035). arXiv. Read in full.
+31. Guo and colleagues (2023). [Audio-visual deception detection: DOLOS dataset and parameter-efficient crossmodal learning](https://arxiv.org/abs/2303.12745). ICCV. Read in full.
+32. CHI extended abstract (2026). [Lie to Me: investigating remote deception detection through rPPG and LLM analysis](https://doi.org/10.1145/3772363.3798519). CHI 2026.
+33. Loconte, Festor, Fatjanova, Bolkvadze, Kleinberg (2026). [A persistent accuracy ceiling in automated verbal deception detection](https://arxiv.org/abs/2610.12118). arXiv. Read in full.
+34. Meijer, klein Selle, Elber, Ben-Shakhar (2014). [Memory detection with the Concealed Information Test: a meta-analysis](https://onlinelibrary.wiley.com/doi/10.1111/psyp.12239). Psychophysiology 51.
+35. Ben-Shakhar, Elaad (2003). [The validity of psychophysiological detection of information with the Guilty Knowledge Test](https://www.openu.ac.il/personal_sites/gershon-ben-shakhar/B&EJAP03.pdf). Journal of Applied Psychology.
+36. Iacono, Ben-Shakhar (2019). [Current status of forensic lie detection with the comparison question technique](https://cris.huji.ac.il/en/publications/current-status-of-forensic-lie-detection-with-the-comparison-ques/). Law and Human Behavior.
+37. Verschuere and colleagues (2023). [The use-the-best heuristic facilitates deception detection](https://www.nature.com/articles/s41562-023-01556-2). Nature Human Behaviour 7.
+38. Vrij, Fisher, Blank (2017). [A cognitive approach to lie detection: a meta-analysis](https://www.semanticscholar.org/paper/A-cognitive-approach-to-lie-detection:-A-Vrij-Fisher/ba7feb8d5c35bcbf6b4d79b8e0fb4d59ce9ad34b). Legal and Criminological Psychology 22.
+39. Levine, Blair, Carpenter (2018). [A critical look at meta-analytic evidence for the cognitive approach to lie detection](https://bpspsychub.onlinelibrary.wiley.com/doi/10.1111/lcrp.12115). Legal and Criminological Psychology 23.
+40. Mac Giolla, Luke (2021). [Does the cognitive approach to lie detection improve the accuracy of human observers?](https://onlinelibrary.wiley.com/doi/full/10.1002/acp.3777). Applied Cognitive Psychology 35.
+41. Palena, Caso, Vrij, Nahari (2021). [The verifiability approach: a meta-analysis](https://researchportal.port.ac.uk/en/publications/the-verifiability-approach-a-meta-analysis/). Journal of Applied Research in Memory and Cognition.
+42. Lim, Young, Brewer (2021). [Autistic adults may be erroneously perceived as deceptive and lacking credibility](https://pmc.ncbi.nlm.nih.gov/articles/PMC8813809/). Journal of Autism and Developmental Disorders.
+43. van der Zee, Poppe, Taylor, Anderson (2019). [To freeze or not to freeze: a culture-sensitive motion capture approach to detecting deceit](https://research.utwente.nl/en/publications/to-freeze-or-not-to-freeze-a-culture-sensitive-motion-capture-app/). PLoS ONE.
+44. Dando, Taylor, Sandham (2023). [Cross cultural verbal cues to deception: truth and lies in first and second language forensic interview contexts](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10267829/). Frontiers in Psychology 14.
+45. von Schenk, Klockmann, Bonnefon, Rahwan, Köbis (2024). [Lie detection algorithms disrupt the social dynamics of accusation behavior](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11302104/). iScience.
+46. Loconte, Monaro, Pietrini, Verschuere, Kleinberg (2025). [Humans incorrectly reject confident accusatory AI judgments](https://arxiv.org/abs/2512.02848). arXiv. Read in full.
+47. Serota, Levine, Boster (2010). [The prevalence of lying in America](https://oakland.edu/Assets/upload/docs/News/2014/Serota-et-al-Prevalence-of-Lying-2010.pdf). Human Communication Research.
+48. US National Research Council (2003). [The polygraph and lie detection](https://www.nationalacademies.org/read/10420/chapter/7). National Academies Press.
+49. American Psychological Association (n.d.). [Do “lie detectors” work? What psychological science says about polygraphs](https://www.apa.org/topics/cognitive-neuroscience/polygraph). APA.
+50. Supreme Court of India (2010). [Selvi and others v State of Karnataka](https://main.sci.gov.in/pdf/aorexam/leading_cases/26.pdf). Judgment.
+51. European Commission (2025). [AI Act, Article 5 and Annex III](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-5). AI Act Service Desk.
+52. The Intercept (2019). [We tested Europe’s new lie detector for travelers and immediately triggered a false positive](https://theintercept.com/2019/07/26/europe-border-control-ai-lie-detector/). News.
+53. MIT Technology Review (2020). [Lie detectors have always been suspect. AI has made the problem worse](https://www.technologyreview.com/2020/03/13/905323/ai-lie-detectors-polygraph-silent-talker-iborderctrl-converus-neuroid/). News.
+54. Sánchez-Monedero, Dencik (2019). [The politics of deceptive borders: “biomarkers of deceit” and the case of iBorderCtrl](https://arxiv.org/abs/1911.09156). arXiv. Read in full.
+55. Everything Is Hacked (2022). [Truthsayer: remote lie detector and heart rate monitor](https://github.com/everythingishacked/Truthsayer). GitHub.
+56. LiarLiar.ai (n.d.). [AI lie detector and heart rate monitor](https://liarliar.ai/). Product site.
+57. Nextgov (2018). [US Customs and Border Protection is using retinal scans to try to catch liars](https://www.nextgov.com/emerging-tech/2018/12/us-customs-and-border-protection-using-retinal-scans-try-catch-liars/153541/). News.
+58. Ganguli (translator) (1883-1896). [The Mahabharata, Drona Parva, section 191](https://sacred-texts.com/hin/m07/m07187.htm). Sacred Texts.
+59. Amar Chitra Katha (n.d.). [Ashwatthama’s gem](https://www.amarchitrakatha.com/mythologies/ashwatthamas-gem/). Article.
+60. Leal, Vrij (2008). [Blinking during and after lying](https://link.springer.com/doi/10.1007/s10919-008-0051-0). Journal of Nonverbal Behavior 32.
+61. Perelman (2014). [Detecting deception via eyeblink frequency modulation](https://peerj.com/articles/260). PeerJ 2.
+62. Shuster and colleagues (2021). [Lie to my face: an electromyography approach to the study of deceptive behavior](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8671780/). Brain and Behavior.
+63. Sporer, Schwandt (2007). [Moderators of nonverbal indicators of deception](https://psycnet.apa.org/record/2007-01724-001). Psychology, Public Policy, and Law 13.
+64. Sporer, Schwandt (2006). [Paraverbal indicators of deception: a meta-analytic synthesis](https://onlinelibrary.wiley.com/doi/10.1002/acp.1190). Applied Cognitive Psychology 20.
+65. Frontiers research review (2012). [Heart rate and other autonomic responses to concealed information](https://www.frontiersin.org/articles/10.3389/fnhum.2012.00308/full). Frontiers in Human Neuroscience.
+66. Rosenzweig, Bonneh (2019). [Familiarity revealed by involuntary eye movements on the fringe of awareness](https://www.nature.com/articles/s41598-019-39889-6). Scientific Reports 9.
+67. Rosenzweig, Bonneh (2020). [Concealed information revealed by involuntary eye movements in a mock terror experiment](https://pubmed.ncbi.nlm.nih.gov/32873884/). Scientific Reports 10.
+68. klein Selle and colleagues (2023). [A new theoretical perspective on concealed information detection](https://onlinelibrary.wiley.com/doi/10.1111/psyp.14187). Psychophysiology.
+69. RSVP study (2023). [Concealed information detection in rapid serial visual presentation with oculomotor measures](https://www.researchgate.net/publication/374784890_Concealed_information_detection_in_rapid_serial_visual_presentation_with_oculomotor_measures). Preprint.

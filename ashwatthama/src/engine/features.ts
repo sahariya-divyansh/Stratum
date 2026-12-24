@@ -140,6 +140,11 @@ export function learnNorms(rec: Recorder, t0?: number, t1?: number): Norms {
 const countShift = (count: number, expected: number): number =>
   2 * (Math.sqrt(count + 0.375) - Math.sqrt(expected + 0.375));
 
+export function frameRate(rec: Recorder, t0: number, t1: number): number {
+  const t = rec.view('t', t0, t1);
+  return t.length > 1 ? (t.length - 1) / (t[t.length - 1]! - t[0]!) : 0;
+}
+
 /** How well the camera sees the face: size, exposure, frame rate, and how far the head is turned. */
 export function viewQuality(rec: Recorder, t0: number, t1: number): number {
   const t = rec.view('t', t0, t1);
@@ -147,7 +152,7 @@ export function viewQuality(rec: Recorder, t0: number, t1: number): number {
   const size = median(rec.view('size', t0, t1));
   const yaw = median(rec.view('yaw', t0, t1).map(Math.abs));
   const pitch = median(rec.view('pitch', t0, t1).map(Math.abs));
-  const fps = (t.length - 1) / (t[t.length - 1]! - t[0]!);
+  const fps = frameRate(rec, t0, t1);
   return (
     clamp((size - 50) / 90, 0, 1) *
     clamp((fps - 8) / 12, 0, 1) *
@@ -204,7 +209,7 @@ export function measure(rec: Recorder, m: Moment, norms: Norms, detail?: number)
       const p = analysePulse(rec.view('t', h0, to), rec.skin(h0, to), h0, to, 1);
       const { x, used } = heartRise(p.rate.t, p.rate.f, m);
       const conf = mean(p.rate.conf.filter((_, i) => used(i)));
-      if (Number.isFinite(x)) out.pulse = { x, rel: pulseReliability(conf) };
+      if (Number.isFinite(x)) out.pulse = { x, rel: pulseReliability(conf, frameRate(rec, h0, to)) };
     }
   }
 

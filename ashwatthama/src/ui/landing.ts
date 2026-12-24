@@ -55,7 +55,7 @@ export function landing(rig: Rig, go: (route: string) => void): View {
         h('button', { class: 'button', onClick: () => go('start') }, 'Start with my camera'),
         h('button', { class: 'button quiet', onClick: () => go('accuracy') }, 'See how accurate it is'),
       ),
-      h('p', { class: 'note' }, 'The person above is simulated and the reading is real. Your own video never leaves your device.'),
+      h('p', { class: 'note' }, 'The person above is simulated, and a terrible liar. The reading is real. Your own video never leaves your device.'),
     ),
   );
 

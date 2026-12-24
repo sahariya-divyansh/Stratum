@@ -16,7 +16,7 @@ export async function runInterview(s: Sitting, readouts: Readouts | null): Promi
   const saved = recall().effects;
   if (saved && !s.sim) await rig.call('setEffects', saved);
   else await rig.call('setEffects', {});
-  const video = s.source instanceof CameraSource && s.source.video.src ? s.source.video : null;
+  const film = s.source instanceof CameraSource && s.source.recorded ? s.source.video : null;
 
   const answers: Answer[] = [];
   let sinceKnown = 0;
@@ -114,7 +114,7 @@ export async function runInterview(s: Sitting, readouts: Readouts | null): Promi
     h(
       'div',
       { class: 'panel ask' },
-      h('div', { class: 'ask-tip' }, tip, example, why),
+      film ?? h('div', { class: 'ask-tip' }, tip, example, why),
       h('div', { class: 'segs', role: 'group', 'aria-label': 'Do you already know the answer?' }, known, topic),
       text,
       main,
@@ -141,18 +141,13 @@ export async function runInterview(s: Sitting, readouts: Readouts | null): Promi
   });
 
   while (!ended) {
-    main.textContent = video ? 'Play until the question ends' : 'I’ve asked it, they can answer';
+    main.textContent = film ? 'The question just ended' : 'I’ve asked it, they can answer';
     main.disabled = false;
-    state.textContent = video ? '' : 'Ask out loud. Tap when you finish the question.';
+    state.textContent = film
+      ? 'Play the video. Tap the moment a question ends.'
+      : 'Ask out loud. Tap when you finish the question.';
     const next = new Promise<void>((resolve) => main.addEventListener('click', () => resolve(), { once: true }));
-    if (video) {
-      await Promise.race([next, over]);
-      if (ended) break;
-      void video.play();
-      main.textContent = 'The question just ended';
-      const mark = new Promise<void>((resolve) => main.addEventListener('click', () => resolve(), { once: true }));
-      await Promise.race([mark, over]);
-    } else await Promise.race([next, over]);
+    await Promise.race([next, over]);
     if (ended || signal.aborted) break;
 
     const label = text.value.trim() || (kind === 'known' ? 'A question with a known answer' : `Question ${answers.length + 1}`);
@@ -171,7 +166,11 @@ export async function runInterview(s: Sitting, readouts: Readouts | null): Promi
       await rig.sleep(0.2, signal);
       const w = await rig.call('watch');
       if (!w || w.phase === 'done') break;
-      state.textContent = { waiting: 'Waiting for them to speak', speaking: 'Listening', settling: 'Stay quiet for four seconds', done: '' }[w.phase];
+      state.textContent = w.lost
+        ? film?.paused
+          ? 'Press play to go on'
+          : 'Can’t see a face'
+        : { waiting: 'Waiting for them to speak', speaking: 'Listening', settling: 'Stay quiet for four seconds', done: '' }[w.phase];
       if (w.phase === 'settling') {
         main.disabled = true;
         rate.hidden = false;
@@ -179,10 +178,7 @@ export async function runInterview(s: Sitting, readouts: Readouts | null): Promi
       if (w.phase === 'waiting' && w.since > 25) close();
     }
     main.removeEventListener('click', close);
-    video?.pause();
-    if (video && !rate.hidden) {
-      state.textContent = 'Rate the detail if you like, then go on.';
-    }
+    film?.pause();
     const a = await rig.call('finishAnswer', detail);
     rate.hidden = true;
     answers.push(a);

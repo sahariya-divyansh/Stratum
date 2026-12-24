@@ -76,7 +76,7 @@ export class LiveReader {
       this.pulse = analysePulse(rec.view('t', t0), rec.skin(t0), t0, t1, 1);
       const { f, conf } = this.pulse.rate;
       if (f.length) {
-        const rel = pulseReliability(mean(conf) + 0.02);
+        const rel = pulseReliability(mean(conf) + 0.02, rec.fps());
         // The shown rate glides, and follows confident readings faster than doubtful ones.
         const target = f[f.length - 1]!;
         this.bpm = this.bpm ? this.bpm + (0.15 + 0.45 * rel) * (target - this.bpm) : target;

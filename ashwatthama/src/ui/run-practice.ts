@@ -91,12 +91,9 @@ export async function runPractice(s: Sitting, _: Readouts | null): Promise<void>
       await rig.sleep(0.2, signal);
       const w = await rig.call('watch');
       if (!w || w.phase === 'done') break;
-      state.textContent = {
-        waiting: 'Listening',
-        speaking: 'Listening',
-        settling: 'Stay quiet for a few seconds',
-        done: '',
-      }[w.phase];
+      state.textContent = w.lost
+        ? 'Can’t see your face. Look at the screen'
+        : { waiting: 'Listening', speaking: 'Listening', settling: 'Stay quiet for a few seconds', done: '' }[w.phase];
       done.hidden = w.phase === 'settling';
       if (w.phase === 'waiting' && w.since > 20) await rig.call('closeAnswer');
     }

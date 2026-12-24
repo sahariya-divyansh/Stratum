@@ -36,13 +36,13 @@ const TESTS: { mode: Mode; name: string; what: string; time: string }[] = [
     mode: 'hidden',
     name: 'Find the word I’m hiding',
     what: 'Secretly pick one of six words. They come up in random order while it watches which one your body treats differently.',
-    time: 'About 4 minutes. The most reliable test here.',
+    time: 'About 4 to 6 minutes. The method with the best evidence behind it.',
   },
   {
     mode: 'practice',
     name: 'Learn how I lie',
     what: 'It asks simple questions and tells you when to lie. Then it learns your tells and scores itself honestly.',
-    time: 'About 6 minutes. Makes interviews with you more accurate.',
+    time: 'About 6 minutes. May make interviews with you more accurate.',
   },
   {
     mode: 'interview',
@@ -80,6 +80,15 @@ export function session(rig: Rig, go: (route: string) => void): View {
       rig.stage.layout(wide ? { x: 0.62, y: 0.42, unit: hgt * 0.4 } : { x: 0.5, y: 0.24, unit: Math.min(w * 0.52, hgt * 0.23) });
     }
   };
+
+  // Tests take minutes without a touch. Without this, phones dim and lock halfway through.
+  let awake: WakeLockSentinel | null = null;
+  const stayAwake = async (): Promise<void> => {
+    if (document.visibilityState !== 'visible' || leave.signal.aborted) return;
+    awake = (await navigator.wakeLock?.request('screen').catch(() => null)) ?? null;
+    if (leave.signal.aborted) void awake?.release();
+  };
+  document.addEventListener('visibilitychange', () => void stayAwake(), { signal: leave.signal });
 
   const clearReadouts = (): void => {
     readouts?.remove();
@@ -155,6 +164,7 @@ export function session(rig: Rig, go: (route: string) => void): View {
         source.stop();
         return;
       }
+      void stayAwake();
       check(mode, source);
     };
     const pretend = (): Source => {
@@ -219,6 +229,8 @@ export function session(rig: Rig, go: (route: string) => void): View {
       if (li.textContent !== text) li.textContent = text;
       li.className = ok === null ? '' : ok ? 'ok' : 'bad';
     };
+    const film = source instanceof CameraSource && source.recorded ? source.video : null;
+    film?.classList.add('film');
     const begin = h('button', { class: 'button', disabled: true }, 'Begin');
     const stop = rig.onLive((l: Live) => {
       set(items.face, l.face, l.face ? 'Face found' : 'No face in view');
@@ -233,7 +245,13 @@ export function session(rig: Rig, go: (route: string) => void): View {
         set(
           items.pulse,
           l.bpm > 30 ? (sure ? true : null) : null,
-          sure ? `Pulse found: ${Math.round(l.bpm)} beats a minute` : l.bpm > 30 ? 'Pulse is faint. You can begin, but it will count for less' : 'Looking for a pulse, which takes about 15 seconds',
+          sure
+            ? `Pulse found: ${Math.round(l.bpm)} beats a minute`
+            : l.bpm <= 30
+              ? 'Looking for a pulse, which takes about 15 seconds'
+              : l.fps < 12
+                ? 'This device is too slow to read a pulse. You can begin without it'
+                : 'Pulse is faint. You can begin, but it will count for less',
         );
       }
       begin.disabled = !l.face;
@@ -256,6 +274,10 @@ export function session(rig: Rig, go: (route: string) => void): View {
           choose();
         },
       };
+      if (film) {
+        film.pause();
+        film.currentTime = 0;
+      }
       if (mode !== 'interview') clearReadouts();
       const run = { hidden: runHidden, practice: runPractice, interview: runInterview }[mode];
       run(sitting, readouts).catch((e: unknown) => {
@@ -270,7 +292,8 @@ export function session(rig: Rig, go: (route: string) => void): View {
         'div',
         { class: 'panel' },
         h('button', { class: 'back', onClick: choose }, 'All tests'),
-        h('h2', { tabindex: -1 }, source.simulated ? 'Simulated person ready' : 'Get comfortable'),
+        h('h2', { tabindex: -1 }, source.simulated ? 'Simulated person ready' : film ? 'Play a few seconds' : 'Get comfortable'),
+        film,
         h('ul', { class: 'checks' }, ...Object.values(items)),
         h('div', { class: 'actions' }, begin),
       ),
@@ -285,6 +308,7 @@ export function session(rig: Rig, go: (route: string) => void): View {
       addEventListener('resize', resize);
       return () => {
         leave.abort();
+        void awake?.release();
         clearReadouts();
         rig.pace = 1;
         void rig.use(null);

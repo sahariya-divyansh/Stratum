@@ -79,6 +79,39 @@ const checks = {
     assert(Math.abs(shown - real) < 5, `showed ${shown}, really ${real.toFixed(1)}`);
     return { page, problems, note: `showed ${shown}, really ${real.toFixed(1)}; ${checks.join(' / ')}` };
   },
+  async 'recorded video can be interviewed'() {
+    const { page, problems } = await open('?cpu#/start', DESK, (p) => p.addInitScript({ path: `${out}fake-camera.js` }));
+    await page.click('.choice:nth-child(3)');
+    await page.click('#agree');
+    await page.evaluate(async () => {
+      const cam = window.fakeCamera(9);
+      const rec = new MediaRecorder(cam.stream, { mimeType: 'video/webm', videoBitsPerSecond: 4e6 });
+      const parts = [];
+      rec.ondataavailable = (e) => parts.push(e.data);
+      const done = new Promise((r) => (rec.onstop = r));
+      rec.start();
+      setTimeout(() => cam.who.ask({ lie: false, touchy: 0.2 }), 3000);
+      await new Promise((r) => setTimeout(r, 13000));
+      rec.stop();
+      await done;
+      cam.stream.getTracks().forEach((t) => t.stop());
+      const box = new DataTransfer();
+      box.items.add(new File(parts, 'talk.webm', { type: 'video/webm' }));
+      const input = document.querySelector('input[type=file]');
+      input.files = box.files;
+      input.dispatchEvent(new Event('change'));
+    });
+    const film = '.film';
+    await page.waitForSelector(film, { timeout: 30000 });
+    await page.$eval(film, (v) => ((v.muted = true), v.play()));
+    await page.click('.button:text-is("Begin"):not([disabled])', { timeout: 20000 });
+    assert(await page.$eval(film, (v) => v.paused && v.currentTime < 0.5), 'did not rewind');
+    await page.$eval(film, (v) => v.play());
+    await page.waitForTimeout(3000);
+    await page.click('.ask .button.big');
+    await page.waitForSelector('.log li', { timeout: 30000 });
+    return { page, problems, note: await page.textContent('.log li') };
+  },
   async 'camera refusal is explained'() {
     const { page, problems } = await open('#/start', PHONE, (p) =>
       p.addInitScript(() => {
@@ -143,22 +176,26 @@ const checks = {
 const want = process.argv.slice(2);
 const list = Object.entries(checks).filter(([n]) => !want.length || want.some((w) => n.includes(w)));
 let failed = 0;
-const queue = [...list];
+async function check([name, run]) {
+  const t = Date.now();
+  try {
+    const { page, problems, note } = await run();
+    await page.close();
+    assert(!problems.length, `errors on the page: ${problems.slice(0, 3).join(' | ')}`);
+    console.log(`ok    ${name} (${((Date.now() - t) / 1000).toFixed(0)} s)${note ? `\n      ${note}` : ''}`);
+  } catch (e) {
+    failed++;
+    console.log(`FAIL  ${name}\n      ${String(e.message).split('\n')[0]}`);
+  }
+}
+// Reading a face in software needs a processor to itself. On a crowded machine the camera drops to a
+// few frames a second, and the app rightly refuses to read a pulse from that.
+const live = /finds a face|recorded video/;
+for (const job of list.filter(([n]) => live.test(n))) await check(job);
+const queue = list.filter(([n]) => !live.test(n));
 await Promise.all(
   Array.from({ length: 3 }, async () => {
-    for (let job; (job = queue.shift()); ) {
-      const [name, run] = job;
-      const t = Date.now();
-      try {
-        const { page, problems, note } = await run();
-        await page.close();
-        assert(!problems.length, `errors on the page: ${problems.slice(0, 3).join(' | ')}`);
-        console.log(`ok    ${name} (${((Date.now() - t) / 1000).toFixed(0)} s)${note ? `\n      ${note}` : ''}`);
-      } catch (e) {
-        failed++;
-        console.log(`FAIL  ${name}\n      ${String(e.message).split('\n')[0]}`);
-      }
-    }
+    for (let job; (job = queue.shift()); ) await check(job);
   }),
 );
 await browser.close();

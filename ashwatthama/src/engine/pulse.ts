@@ -127,8 +127,11 @@ export function analysePulse(
  * changes in heart rate around an answer, fitted on simulated people whose true rate is known.
  * Below 0.25 a measured change says nothing; above 0.45 it is close to a chest strap.
  */
-export const pulseReliability = (conf: number): number =>
-  0.92 * Math.min(1, Math.max(0, (conf - 0.25) / 0.2));
+export const pulseReliability = (conf: number, fps = 30): number =>
+  0.92 *
+  Math.min(1, Math.max(0, (conf - 0.25) / 0.2)) *
+  // A slow camera takes too few looks at each beat, and what is left can still look like a rhythm.
+  Math.min(1, Math.max(0, (fps - 7) / 8));
 
 /** Phase of the pulse at time `at`, in beats (0..1), from a fit at the current rate. */
 export function pulsePhase(a: PulseAnalysis, bpm: number, at: number): number {

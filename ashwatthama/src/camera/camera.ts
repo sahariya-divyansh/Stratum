@@ -58,15 +58,21 @@ export class CameraSource implements Source {
     this.file = file;
     this.video.playsInline = true;
     this.video.muted = !file;
+    this.video.controls = !!file;
+  }
+
+  /** True for a recording, which the visitor plays and pauses themselves. */
+  get recorded(): boolean {
+    return this.file !== null;
   }
 
   async start(): Promise<void> {
     if (this.file) {
       this.video.src = URL.createObjectURL(this.file);
-      await this.video.play().catch(() => {
-        throw new CameraError('file');
+      await new Promise<void>((resolve, reject) => {
+        this.video.addEventListener('loadeddata', () => resolve(), { once: true });
+        this.video.addEventListener('error', () => reject(new CameraError('file')), { once: true });
       });
-      this.video.pause();
     } else {
       if (!navigator.mediaDevices?.getUserMedia) throw new CameraError('insecure');
       this.stream = await navigator.mediaDevices
@@ -86,6 +92,9 @@ export class CameraSource implements Source {
           );
         });
       this.video.srcObject = this.stream;
+      // Some phones only decode a video that is part of the page, so it sits there unseen.
+      this.video.className = 'camera-feed';
+      document.body.append(this.video);
     }
     this.worker = await openReader();
     this.worker.onmessage = ({ data }: MessageEvent<FromReader>) => {
@@ -105,7 +114,7 @@ export class CameraSource implements Source {
       });
     };
     this.running = true;
-    await this.video.play();
+    if (!this.file) await this.video.play();
     this.next();
   }
 
@@ -117,13 +126,15 @@ export class CameraSource implements Source {
     this.video.pause();
     if (this.file) URL.revokeObjectURL(this.video.src);
     this.video.srcObject = null;
+    if (!this.file) this.video.remove();
   }
 
   private next(): void {
     if (!this.running) return;
     if (this.video.requestVideoFrameCallback) {
       this.handle = this.video.requestVideoFrameCallback((now, meta) => {
-        // The capture time is steadier than the moment this callback happens to run.
+        // The capture time is steadier than the moment this callback happens to run. A recording has
+        // none, and it can be wound back, so there the wall clock is the only one that always runs on.
         this.grab((meta.captureTime ?? now) / 1000);
         this.next();
       });

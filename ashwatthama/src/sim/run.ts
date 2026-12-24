@@ -2,7 +2,7 @@
  * Runs every experiment across all processors and writes src/data/results.json.
  *
  *   npm run simulate             the full set
- *   npm run simulate -- hidden   only experiments whose name contains "hidden"
+ *   npm run simulate -- hidden   only experiments whose name contains "hidden" ("hidden=" for exactly that)
  *   npm run simulate -- --quick  a tenth of the people, to check that things run
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -22,7 +22,7 @@ if (isMainThread) {
   const quick = args.includes('--quick');
   const want = args.filter((a) => !a.startsWith('--'));
   const jobs = JOBS.map((j, id) => ({ ...j, id, n: quick ? Math.max(20, Math.round(j.n / 10)) : j.n })).filter(
-    (j) => !want.length || want.some((w) => j.name.includes(w)),
+    (j) => !want.length || want.some((w) => (w.endsWith('=') ? j.name === w.slice(0, -1) : j.name.includes(w))),
   );
   const queue = jobs.flatMap((j) =>
     Array.from({ length: Math.ceil(j.n / CHUNK) }, (_, k) => ({ id: j.id, from: k * CHUNK, to: Math.min(j.n, (k + 1) * CHUNK) })),

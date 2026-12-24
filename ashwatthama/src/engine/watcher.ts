@@ -32,6 +32,12 @@ export class AnswerWatcher {
     this.phase = 'settling';
   }
 
+  /** Frames have stopped coming. Finish with what was seen. */
+  wrapUp(now: number): Phase {
+    if (this.phase === 'speaking') this.close(now);
+    return (this.phase = 'done');
+  }
+
   update(rec: Recorder): Phase {
     if (this.phase === 'done') return this.phase;
     const now = rec.last;

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ChestFollower, STRIP, geometry, polygonColour, poseFrom } from '../src/camera/measure-face.ts';
 import { REFERENCES, reference } from '../src/data/references.ts';
 import { TOPICS } from '../src/data/research.ts';
@@ -18,7 +18,29 @@ const person = (seed: number): SimPerson => {
   return new SimPerson(drawTraits(r), ROOMS.good, r);
 };
 
+afterEach(() => vi.restoreAllMocks());
+
 describe('a whole sitting', () => {
+  it('finishes an answer when the person looks away or the recording ends', () => {
+    let wall = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => wall);
+    for (const cut of [0.8, -0.6]) {
+      const host = new EngineHost();
+      const who = person(12);
+      while (who.t < 20) host.push(who.step());
+      host.ask('known', 'cut short');
+      const plan = who.ask({ lie: false, touchy: 0 });
+      // Frames stop just after the answer, or in the middle of it.
+      while (who.t < plan.end + cut) host.push(who.step());
+      wall += 500;
+      expect(host.watch()).toMatchObject({ lost: false });
+      wall += 3000;
+      expect(host.watch()).toMatchObject({ phase: 'done', lost: true });
+      const { moment } = host.finishAnswer();
+      expect(moment.end).toBeGreaterThan(moment.start);
+      expect(Math.abs(moment.end - plan.end)).toBeLessThan(1);
+    }
+  });
   it('finds answers by itself and reads real questions against known ones', () => {
     const host = new EngineHost();
     const who = person(5);

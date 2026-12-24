@@ -76,6 +76,11 @@ describe('pulse from skin colour', () => {
       expect(pulseReliability(mean(p.rate.conf))).toBeLessThan(0.1);
     }
   });
+  it('does not trust a camera that is too slow', () => {
+    expect(pulseReliability(0.6, 30)).toBeGreaterThan(0.9);
+    expect(pulseReliability(0.6, 10)).toBeLessThan(0.4);
+    expect(pulseReliability(0.6, 6)).toBe(0);
+  });
   it('keeps time with the beat', () => {
     const t = clock(20);
     const p = analysePulse(t, skin(t, () => 60, 0.008, 0.05), 0, 19.9);

@@ -57,7 +57,9 @@ export function accuracy(rig: Rig, go: (r: string) => void): View {
         ],
         { min: 0.4, max: 1, marks: COIN, label: 'Interview accuracy in simulation' },
       ),
-      h('p', { class: 'aside' }, `Most of the time it won’t commit. Without practice it gives a verdict in ${pct(main.speaks.p)} of interviews and is right in ${pct(main.right.p)} of those. With practice it speaks up in ${pct(taught.after.speaks.p)} and is right in ${pct(taught.after.right.p)}. The gain from practice assumes that people differ as much as studies suggest. When simulated people are made half as different, accuracy after practice is ${pct(results.practice['practice.24.alike']!.after.accuracy.p)}.`),
+      Math.abs(T['interview.good']!.accuracy.p - T['interview.poor']!.accuracy.p) < 0.04 &&
+        h('p', { class: 'aside' }, 'Better light helps less than you might expect. Most of the reading comes from when and how long people answer, which any camera can see.'),
+      h('p', { class: 'aside' }, `Most of the time it won’t commit. Without practice it gives a verdict in ${pct(main.speaks.p)} of interviews and is right in ${pct(main.right.p)} of those. With practice it speaks up in ${pct(taught.after.speaks.p)} and is right in ${pct(taught.after.right.p)}. That gain depends on people lying in different ways. When simulated people are made half as different, practice barely helps: ${pct(results.practice['practice.24.alike']!.before.accuracy.p)} before and ${pct(results.practice['practice.24.alike']!.after.accuracy.p)} after. Nobody knows yet how different real people are.`),
     ),
 
     h('section', {},
@@ -138,13 +140,13 @@ export function accuracy(rig: Rig, go: (r: string) => void): View {
 
 function failNotes(): string {
   const none = T['strength.0']!;
-  const alone = T['no-baseline'];
+  const alone = T['no-baseline']!;
   const main = T.interview!;
-  const same = alone && Math.abs(alone.accuracy.p - main.accuracy.p) < 0.04;
-  return `With no trace to find it falls to a coin flip and stays quiet ${pct(1 - none.speaks.p)} of the time, which is the right behaviour. ${
-    same
-      ? 'One surprise: comparing people with an average stranger did about as well as learning their own normal first. Simulated people may be more alike than real ones, so the app keeps the personal baseline, but this is not proof that it helps.'
-      : ''
+  const helps = main.accuracy.p - alone.accuracy.p;
+  return `With no trace to find it falls to a coin flip, which is the right behaviour, and stays quiet ${pct(1 - none.speaks.p)} of the time. ${
+    helps >= 0.04
+      ? `Comparing people with an average stranger, and not with their own normal, drops it from ${pct(main.accuracy.p)} to ${pct(alone.accuracy.p)} and flags ${pct(alone.honestFlagged.p)} of honest people where it would have flagged ${pct(main.honestFlagged.p)}.`
+      : 'Comparing people with an average stranger did about as well as learning their own normal first, so the personal baseline is not proven to help.'
   }`;
 }
 

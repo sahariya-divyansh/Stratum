@@ -25,7 +25,12 @@ export interface WatchState {
   phase: Phase;
   /** Seconds since the question ended. */
   since: number;
+  /** No usable frame has arrived for a while: the face is gone, or the recording has stopped. */
+  lost: boolean;
 }
+
+/** Milliseconds without a usable frame before an answer in progress is wrapped up. */
+const STALL = 2000;
 
 /**
  * One sitting with one person. Holds the recording in memory, finds answers as they happen, and
@@ -41,8 +46,13 @@ export class EngineHost {
   private pending: { kind: AnswerKind; label: string } | null = null;
   private readonly showings: Showing[] = [];
 
+  /** When the last usable frame arrived. The recording's own clock stops when frames do. */
+  private fedAt = performance.now();
+
   push(s: Sample): void {
+    const before = this.rec.n;
     this.rec.push(s);
+    if (this.rec.n > before) this.fedAt = performance.now();
   }
 
   extra(id: string, t: number, x: number): void {
@@ -71,8 +81,11 @@ export class EngineHost {
 
   watch(): WatchState | null {
     if (!this.watcher) return null;
-    const phase = this.watcher.update(this.rec);
-    return { phase, since: this.rec.last - this.watcher.ask };
+    let phase = this.watcher.update(this.rec);
+    const lost = performance.now() - this.fedAt > STALL;
+    // Without this, looking away after answering would leave everyone waiting forever.
+    if (lost && (phase === 'speaking' || phase === 'settling')) phase = this.watcher.wrapUp(this.rec.last);
+    return { phase, since: this.rec.last - this.watcher.ask, lost };
   }
 
   /** Call once the watcher reports "done". `detail` is the listener's 0 to 10 rating, if given. */

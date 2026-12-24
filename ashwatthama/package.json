@@ -14,8 +14,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "simulate": "node src/sim/run.ts",
-    "docs": "node scripts/write-research.mjs",
-    "e2e": "node e2e/run.mjs"
+    "docs": "node scripts/write-research.mjs && node scripts/write-readme.mjs",
+    "e2e": "node e2e/run.mjs",
+    "e2e:truth": "node e2e/measure.mjs"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "1.5.0"

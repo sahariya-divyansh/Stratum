@@ -2,7 +2,7 @@ import { analyseBreath, lineLength, typicalLineLength } from './breath.ts';
 import { clamp, mean, shuffle, type Num, type Rng } from './dsp.ts';
 import { HIDDEN_CUES, type HiddenCue } from './evidence.ts';
 import { countBetween, findBlinks } from './eyes.ts';
-import { EXTRA, viewQuality } from './features.ts';
+import { EXTRA, frameRate, viewQuality } from './features.ts';
 import { analysePulse, pulseReliability } from './pulse.ts';
 import type { Recorder } from './recorder.ts';
 
@@ -88,7 +88,7 @@ function rowsFrom(rec: Recorder, showings: readonly Showing[]) {
     };
   });
   const rel: Record<HiddenCue['id'], number> = {
-    pulse: heart === pulse.rate ? pulseReliability(mean(pulse.rate.conf)) : 1,
+    pulse: heart === pulse.rate ? pulseReliability(mean(pulse.rate.conf), frameRate(rec, t0, t1)) : 1,
     breath: breath.quality,
     blink: viewQuality(rec, t0, t1),
     sweat: sweat ? 1 : 0,

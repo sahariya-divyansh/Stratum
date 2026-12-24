@@ -148,8 +148,8 @@ function reveal(s: Sitting, r: HiddenResult, secret: number): void {
     verdict.append(h('button', { class: 'button', onClick: s.again }, 'Try another test'));
     tally.textContent =
       secret === r.best
-        ? `Right. The simulated person was hiding ${WORDS[secret]!.name.toLowerCase()}.`
-        : `Wrong. The simulated person was hiding ${WORDS[secret]!.name.toLowerCase()}.`;
+        ? `Right. The simulated person was hiding ${article(WORDS[secret]!.name)}.`
+        : `Wrong. The simulated person was hiding ${article(WORDS[secret]!.name)}.`;
   } else {
     verdict.append(
       h('button', { class: 'button', onClick: mark(true) }, 'Yes, that’s it'),
