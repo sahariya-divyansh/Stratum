@@ -3,6 +3,8 @@
 A camera that looks for signs of lying in a face, compares them with that person's own normal, and
 says so when it can't tell. It runs entirely in the browser: no server, no account, no upload.
 
+**Try it: [ashwatthama-nu.vercel.app](https://ashwatthama-nu.vercel.app)**
+
 ![A simulated person being questioned on the landing page](docs/images/hero.jpg)
 
 > **Read this first.** Nobody can reliably detect lies from a face, and this can't either. People
