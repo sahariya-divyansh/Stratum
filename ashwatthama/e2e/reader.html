@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#222}canvas{width:640px}</style>
+<script type="module">
+import { fakeCamera } from './fake-camera.ts';
+import { CameraSource } from '/src/camera/camera.ts';
+import { EngineHost } from '/src/engine/host.ts';
+const cam = fakeCamera(Number(new URLSearchParams(location.search).get('seed') ?? 3));
+document.body.append(cam.canvas);
+navigator.mediaDevices.getUserMedia = async () => cam.stream;
+const host = new EngineHost(); const src = new CameraSource('user');
+window.state = { frames: 0, faces: 0, error: null, samples: [] }; window.host = host; window.cam = cam;
+src.onFrame = f => { state.frames++; if (f.sample.ok) state.faces++; host.push(f.sample); state.samples.push([f.sample.t, f.sample.open, f.sample.shut, f.sample.lip, f.sample.yaw, f.sample.pitch, f.sample.chest, f.sample.press, f.sample.browDown, f.sample.browUp, f.sample.smile, f.sample.rgb[1], f.sample.gazeX]); f.image?.close(); };
+src.start().then(()=>state.started=true).catch(e => state.error = String(e.message));
+</script>

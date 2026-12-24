@@ -1,0 +1,10 @@
+{
+  "name": "Ashwatthama",
+  "short_name": "Ashwatthama",
+  "description": "Reads six small signals from a face and says when it can't tell.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

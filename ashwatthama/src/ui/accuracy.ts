@@ -1,0 +1,227 @@
+import data from '../data/results.json' with { type: 'json' };
+import type { Results, Share, TopicSummary } from '../sim/summary.ts';
+import { dots, honesty, type DotRow } from './charts.ts';
+import { h, pct } from './dom.ts';
+import type { View } from './landing.ts';
+import type { Rig } from './rig.ts';
+
+const results = data as unknown as Results;
+const T = results.topics;
+const row = (name: string, value: Share | undefined, extra: Partial<DotRow> = {}): DotRow[] => (value ? [{ name, value, ...extra }] : []);
+const speaks = (t: TopicSummary | undefined): string =>
+  t ? `It gave a verdict ${pct(t.speaks.p)} of the time and was right in ${pct(t.right.p)} of those.` : '';
+
+const COIN = [
+  { at: 0.5, name: 'Coin flip' },
+  { at: 0.54, name: '' },
+  { at: 0.71, name: 'Best AI in 2026' },
+];
+
+export function accuracy(rig: Rig, go: (r: string) => void): View {
+  const main = T.interview!;
+  const taught = results.practice['practice.24']!;
+  const hid = results.hidden.hidden!;
+  const none = T['strength.0']!;
+
+  const lab = liveLab();
+  const crowd = accused(taught.after);
+
+  const el = h(
+    'main',
+    { class: 'page' },
+    h('h1', {}, 'How accurate is it?'),
+    h(
+      'p',
+      { class: 'page-lead' },
+      `On its own, about ${pct(main.accuracy.p)}. After a practice round with the same person, about ${pct(taught.after.accuracy.p)}. The hidden-word test picks the right word out of six ${pct(hid.found.p)} of the time.`,
+    ),
+    h(
+      'p',
+      { class: 'page-warn' },
+      `These come from ${results.people.toLocaleString('en')} simulated people, not real ones. They show that the software does what it should in a world built from published research. They can’t show that it catches real lies. The only real test is the practice round on you.`,
+    ),
+
+    h('section', {},
+      h('h2', {}, 'Interviews'),
+      h('p', {}, 'Each simulated person gives five answers known to be true, then four to a real question. Half of them lie. The dot is how often it lands on the right side when forced to choose.'),
+      dots(
+        [
+          ...row('One answer on its own', main.single ?? undefined),
+          ...row('Four answers', main.accuracy, { lead: true, more: speaks(main) }),
+          ...row('Good light, sitting still', T['interview.good']?.accuracy, { more: speaks(T['interview.good']) }),
+          ...row('Dim room, handheld phone', T['interview.poor']?.accuracy, { more: speaks(T['interview.poor']) }),
+          ...row('Eight known, eight real', T['interview.long']?.accuracy, { more: speaks(T['interview.long']) }),
+          ...row('With a finger sensor and detail rating', T['interview.sensors']?.accuracy, { more: speaks(T['interview.sensors']) }),
+          ...row('After 12 practice questions', results.practice['practice.12']?.after.accuracy, { more: speaks(results.practice['practice.12']?.after) }),
+          ...row('After 24 practice questions', taught.after.accuracy, { lead: true, more: speaks(taught.after) }),
+        ],
+        { min: 0.4, max: 1, marks: COIN, label: 'Interview accuracy in simulation' },
+      ),
+      h('p', { class: 'aside' }, `Most of the time it won’t commit. Without practice it gives a verdict in ${pct(main.speaks.p)} of interviews and is right in ${pct(main.right.p)} of those. With practice it speaks up in ${pct(taught.after.speaks.p)} and is right in ${pct(taught.after.right.p)}. The gain from practice assumes that people differ as much as studies suggest. When simulated people are made half as different, accuracy after practice is ${pct(results.practice['practice.24.alike']!.after.accuracy.p)}.`),
+    ),
+
+    h('section', {},
+      h('h2', {}, 'The hidden word'),
+      h('p', {}, 'Six words, one of them secret. Guessing gets 17%.'),
+      dots(
+        [
+          ...row('Three rounds, 3½ minutes', results.hidden['hidden.short']?.found),
+          ...row('Five rounds, 5½ minutes', hid.found, { lead: true }),
+          ...row('Five rounds in good light', results.hidden['hidden.good']?.found),
+          ...row('Five rounds in a dim room', results.hidden['hidden.poor']?.found),
+          ...row('Five rounds with a finger sensor', results.hidden['hidden.sensor']?.found),
+        ],
+        { min: 0, max: 1, marks: [{ at: 1 / 6, name: 'Guessing' }], label: 'Hidden word found, in simulation' },
+      ),
+      h('p', { class: 'aside' }, `When someone had no word in mind at all, it called a standout ${pct(results.hidden['hidden.innocent']!.standout.p)} of the time. It is designed to do that 5% of the time.`),
+    ),
+
+    h('section', {},
+      h('h2', {}, 'Trying to break it'),
+      h('p', {}, 'A tool that finds lies where there are none is worse than useless. So some of these runs are built to fail.'),
+      dots(
+        [
+          ...row('Lying leaves no trace at all', none.accuracy, { lead: true, more: speaks(none) }),
+          ...row('Every sign half as strong as published', T['strength.0.5']?.accuracy, { more: speaks(T['strength.0.5']) }),
+          ...row('The published numbers are wrong', T['wrong-table']?.accuracy, { more: 'Each group of 20 lives in a world with different true effects.' }),
+          ...row('Very nervous honest people', T.nervous?.accuracy, { more: `It wrongly flagged ${pct(T.nervous!.honestFlagged.p)} of the honest ones.` }),
+          ...row('Someone cheating the warm-up', T.countermeasure?.accuracy, { more: 'They tense up on purpose during the questions known to be true.' }),
+          ...row('No personal baseline', T['no-baseline']?.accuracy, { more: speaks(T['no-baseline']) }),
+        ],
+        { min: 0.4, max: 1, marks: COIN.slice(0, 1), label: 'Accuracy in runs designed to fail' },
+      ),
+      h('p', { class: 'aside' }, failNotes()),
+    ),
+
+    h('section', { class: 'split' },
+      h('div', {},
+        h('h2', {}, 'Does 70% mean 70%?'),
+        h('p', {}, 'A percentage is only useful if it comes true that often. This compares what it said with what happened.'),
+      ),
+      honesty(results.calibration),
+    ),
+
+    h('section', {}, h('h2', {}, 'Who gets accused?'), crowd),
+
+    h('section', {},
+      h('h2', {}, 'It reads some skin better than others'),
+      h('p', {}, 'Average error in heart rate, in beats a minute. The simulated cameras are tuned so that the textbook method makes the same mistakes it makes on real videos.'),
+      h(
+        'table',
+        { class: 'plain' },
+        h('thead', {}, h('tr', {}, h('th', {}, 'Room'), h('th', {}, 'Light skin'), h('th', {}, 'Medium'), h('th', {}, 'Dark'), h('th', {}, 'Everyone'), h('th', {}, 'Textbook'))),
+        h('tbody', {}, ...(['good', 'typical', 'poor'] as const).map((k) => {
+          const p = results.pulse[`pulse.${k}`]!;
+          return h('tr', {}, h('th', {}, { good: 'Good light', typical: 'Typical', poor: 'Dim, handheld' }[k]), ...p.byTone.map((t) => h('td', {}, t.ours.toFixed(1))), h('td', {}, p.ours.toFixed(1)), h('td', {}, p.textbook.toFixed(1)));
+        })),
+      ),
+      h('p', { class: 'aside' }, 'When the pulse is unreliable the engine notices and stops counting it, so a bad reading becomes “can’t tell” and not a false accusation. A heart-rate strap removes the gap.'),
+    ),
+
+    h('section', {}, h('h2', {}, 'Run it yourself'), lab.el),
+
+    h('div', { class: 'actions page-end' }, h('button', { class: 'button', onClick: () => go('start') }, 'Test it on me'), h('button', { class: 'button quiet', onClick: () => go('research') }, 'Read the research')),
+  );
+
+  return {
+    el,
+    mount() {
+      rig.stage.reveal(0, 0);
+      rig.hidden = true;
+      return () => {
+        rig.hidden = false;
+        lab.stop();
+      };
+    },
+  };
+}
+
+function failNotes(): string {
+  const none = T['strength.0']!;
+  const alone = T['no-baseline'];
+  const main = T.interview!;
+  const same = alone && Math.abs(alone.accuracy.p - main.accuracy.p) < 0.04;
+  return `With no trace to find it falls to a coin flip and stays quiet ${pct(1 - none.speaks.p)} of the time, which is the right behaviour. ${
+    same
+      ? 'One surprise: comparing people with an average stranger did about as well as learning their own normal first. Simulated people may be more alike than real ones, so the app keeps the personal baseline, but this is not proof that it helps.'
+      : ''
+  }`;
+}
+
+/** Shows how many honest people get accused when lies are rare. */
+function accused(t: TopicSummary): HTMLElement {
+  const slider = h('input', { type: 'range', min: 1, max: 50, value: 5, id: 'base-rate' });
+  const label = h('label', { for: 'base-rate' });
+  const says = h('p', { class: 'crowd-says' });
+  const grid = h('div', { class: 'crowd', role: 'img' });
+  const paint = (): void => {
+    const rate = Number(slider.value) / 100;
+    const liars = Math.round(1000 * rate);
+    const caught = Math.round(liars * t.liarsCaught.p);
+    const wrong = Math.round((1000 - liars) * t.honestFlagged.p);
+    label.textContent = `If ${Math.round(100 * rate)} in 100 people are lying`;
+    const all = caught + wrong;
+    says.textContent = all
+      ? `Out of 1,000 people it would accuse ${all}. ${wrong} of them would be honest, and ${liars - caught} liars would walk past.`
+      : 'It would accuse nobody.';
+    grid.setAttribute('aria-label', says.textContent);
+    grid.replaceChildren(...Array.from({ length: all }, (_, i) => h('i', { class: i < caught ? 'caught' : 'wrong' })));
+  };
+  slider.addEventListener('input', paint);
+  paint();
+  return h(
+    'div',
+    {},
+    h('p', {}, 'Lies are usually rare, and that changes everything. Drag to see who it would point at after a practice round.'),
+    h('div', { class: 'crowd-in' }, label, slider),
+    says,
+    grid,
+    h('p', { class: 'key' }, h('span', { class: 'caught' }, 'Liar, caught'), h('span', { class: 'wrong' }, 'Honest, accused')),
+  );
+}
+
+/** Runs new simulated interviews in the visitor's own browser. */
+function liveLab(): { el: HTMLElement; stop(): void } {
+  let worker: Worker | null = null;
+  const tally = h('p', { class: 'lab-tally', role: 'status' });
+  const lane = (name: string): { el: HTMLElement; box: HTMLElement } => {
+    const box = h('div', { class: 'lab-lane' });
+    return { el: h('div', { class: 'lab-row' }, h('span', {}, name), box), box };
+  };
+  const honest = lane('Honest');
+  const lying = lane('Lying');
+  const button = h('button', { class: 'button' }, 'Interview 100 simulated people');
+  const stop = (): void => {
+    worker?.terminate();
+    worker = null;
+    button.textContent = 'Interview another 100';
+  };
+  button.addEventListener('click', () => {
+    if (worker) {
+      stop();
+      return;
+    }
+    honest.box.replaceChildren();
+    lying.box.replaceChildren();
+    button.textContent = 'Stop';
+    let n = 0;
+    let right = 0;
+    worker = new Worker(new URL('../sim/lab.worker.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data: r }: MessageEvent<{ lie: boolean; p: number }>) => {
+      n++;
+      if (r.p > 0.5 === r.lie) right++;
+      const dot = h('i', { class: r.p > 0.5 === r.lie ? 'hit' : 'miss' });
+      dot.style.left = `${100 * r.p}%`;
+      dot.style.top = `${12 + 76 * Math.random()}%`;
+      (r.lie ? lying : honest).box.append(dot);
+      tally.textContent = `${n} interviewed. Right side ${right} times (${pct(right / n)}).`;
+      if (n >= 100) stop();
+    };
+    worker.postMessage({ seed: (Math.random() * 1e9) | 0, n: 100 });
+  });
+  tally.textContent = 'Each dot is one new person, read by the same engine the camera uses. Honest people should land on the left, liars on the right.';
+  return {
+    el: h('div', { class: 'lab' }, honest.el, lying.el, h('div', { class: 'lab-ends', 'aria-hidden': 'true' }, h('span', {}, 'Leans truthful'), h('span', {}, 'Leans deceptive')), tally, button),
+    stop: () => worker?.terminate(),
+  };
+}

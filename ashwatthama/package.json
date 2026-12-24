@@ -1,0 +1,29 @@
+{
+  "name": "ashwatthama",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Camera-based deception research tool that measures itself and says when it can't tell.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "assets": "node scripts/fetch-assets.mjs",
+    "dev": "npm run assets && vite",
+    "build": "npm run assets && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "simulate": "node src/sim/run.ts",
+    "docs": "node scripts/write-research.mjs",
+    "e2e": "node e2e/run.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

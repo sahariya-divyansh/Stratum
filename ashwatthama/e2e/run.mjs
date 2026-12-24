@@ -1,0 +1,167 @@
+// Drives the production build in a real browser. Needs `npm run build` first and Playwright
+// (`npm i -D playwright && npx playwright install chromium` if you don't have it).
+//
+//   npm run e2e            everything
+//   npm run e2e -- camera  only checks whose name contains "camera"
+import { spawn, spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const out = fileURLToPath(new URL('./out/', import.meta.url));
+mkdirSync(out, { recursive: true });
+const { chromium } = createRequire(import.meta.url)('playwright');
+const PORT = 4179;
+const URL_ = `http://127.0.0.1:${PORT}/`;
+
+spawnSync('npx', ['rolldown', 'e2e/fake-camera.ts', '-f', 'iife', '-n', 'Fake', '-o', 'e2e/out/fake-camera.js'], { cwd: root, stdio: 'ignore' });
+const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], { cwd: root, stdio: 'ignore', detached: true });
+for (let i = 0; i < 50; i++) {
+  if (await fetch(URL_).then((r) => r.ok, () => false)) break;
+  await new Promise((r) => setTimeout(r, 200));
+}
+const browser = await chromium.launch({
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+});
+
+const PHONE = { width: 390, height: 844 };
+const DESK = { width: 1280, height: 800 };
+const assert = (ok, what) => {
+  if (!ok) throw new Error(what);
+};
+
+async function open(path, viewport, before) {
+  const page = await browser.newPage({ viewport });
+  const problems = [];
+  page.on('pageerror', (e) => problems.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !/XNNPACK|GL Driver/.test(m.text())) problems.push(m.text());
+  });
+  if (before) await before(page);
+  await page.goto(URL_ + path);
+  return { page, problems };
+}
+const begin = async (page, n) => {
+  await page.click(`.choice:nth-child(${n})`);
+  if (n === 3) await page.click('#agree');
+  await page.click('text=Use a simulated person');
+  await page.click('.button:text-is("Begin"):not([disabled])', { timeout: 20000 });
+};
+
+const checks = {
+  async 'landing page reads its simulated suspect'() {
+    const { page, problems } = await open('', DESK);
+    await page.waitForFunction(() => /Leans|Can't tell/.test(document.querySelector('.talk-reading')?.textContent ?? ''), null, { timeout: 45000 });
+    const said = await page.textContent('.talk-reading');
+    assert(/It was (a lie|the truth)/.test(said), `odd reading: ${said}`);
+    return { page, problems, note: said };
+  },
+  async 'camera finds a face and the right pulse'() {
+    const { page, problems } = await open('?cpu#/start', PHONE, async (p) => {
+      await p.addInitScript({ path: `${out}fake-camera.js` });
+      await p.addInitScript(() => {
+        navigator.mediaDevices.getUserMedia = async () => {
+          window.fake = window.fakeCamera(5);
+          return window.fake.stream;
+        };
+      });
+    });
+    await page.click('.choice:nth-child(1)');
+    await page.click('text=Turn on the camera');
+    await page.waitForSelector('.checks li:nth-child(4).ok', { timeout: 60000 });
+    await page.waitForTimeout(5000);
+    const { shown, real, checks } = await page.evaluate(() => ({
+      shown: Number(document.querySelector('.tile-pulse b').textContent),
+      real: window.fake.log.slice(-150).reduce((a, x) => a + x.hr, 0) / 150,
+      checks: [...document.querySelectorAll('.checks li')].map((l) => l.textContent),
+    }));
+    assert(Math.abs(shown - real) < 5, `showed ${shown}, really ${real.toFixed(1)}`);
+    return { page, problems, note: `showed ${shown}, really ${real.toFixed(1)}; ${checks.join(' / ')}` };
+  },
+  async 'camera refusal is explained'() {
+    const { page, problems } = await open('#/start', PHONE, (p) =>
+      p.addInitScript(() => {
+        navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError'));
+      }),
+    );
+    await page.click('.choice:nth-child(1)');
+    await page.click('text=Turn on the camera');
+    await page.waitForSelector('text=The browser blocked the camera', { timeout: 10000 });
+    assert(await page.isVisible('text=Turn on the camera'), 'no way to try again');
+    return { page, problems };
+  },
+  async 'hidden word test finishes'() {
+    const { page, problems } = await open('?pace=20#/start', PHONE);
+    await begin(page, 1);
+    await page.click('text=Shorter and less sure');
+    await page.waitForSelector('.bars li', { timeout: 60000 });
+    const total = await page.$$eval('.bars b', (b) => b.reduce((a, x) => a + parseInt(x.textContent, 10), 0));
+    assert(Math.abs(total - 100) <= 4, `chances add up to ${total}`);
+    return { page, problems, note: await page.textContent('.result h2') };
+  },
+  async 'practice test finishes'() {
+    const { page, problems } = await open('?pace=24#/start', DESK);
+    await begin(page, 2);
+    await page.waitForSelector('.result h2', { timeout: 90000 });
+    return { page, problems, note: await page.textContent('.result h2') };
+  },
+  async 'interview asks for consent, reads, and reports'() {
+    const { page, problems } = await open('?pace=16#/start', PHONE);
+    await page.click('.choice:nth-child(3)');
+    await page.click('text=Use a simulated person');
+    assert(await page.isVisible('text=Tick the box first'), 'started without consent');
+    await page.click('#agree');
+    await page.click('text=Use a simulated person');
+    await page.click('.button:text-is("Begin"):not([disabled])', { timeout: 20000 });
+    for (let i = 1; i <= 5; i++) {
+      await page.click('.ask .button.big:text("I’ve asked it")', { timeout: 30000 });
+      await page.waitForSelector(`.log li:nth-child(${i})`, { timeout: 40000 });
+    }
+    await page.click('button:text-is("Finish")');
+    await page.waitForSelector('.result .log-full li');
+    return { page, problems, note: await page.textContent('.result h2') };
+  },
+  async 'every page fits a phone'() {
+    const { page, problems } = await open('', PHONE);
+    for (const r of ['', 'start', 'accuracy', 'research', 'sensors']) {
+      await page.evaluate((x) => (location.hash = `#/${x}`), r);
+      await page.waitForTimeout(400);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      assert(wide <= 0, `/${r} is ${wide}px too wide`);
+    }
+    return { page, problems };
+  },
+  async 'live simulator runs'() {
+    const { page, problems } = await open('#/accuracy', DESK);
+    await page.click('text=Interview 100 simulated people');
+    await page.waitForFunction(() => document.querySelectorAll('.lab-lane i').length >= 8, null, { timeout: 60000 });
+    return { page, problems, note: await page.textContent('.lab-tally') };
+  },
+};
+
+const want = process.argv.slice(2);
+const list = Object.entries(checks).filter(([n]) => !want.length || want.some((w) => n.includes(w)));
+let failed = 0;
+const queue = [...list];
+await Promise.all(
+  Array.from({ length: 3 }, async () => {
+    for (let job; (job = queue.shift()); ) {
+      const [name, run] = job;
+      const t = Date.now();
+      try {
+        const { page, problems, note } = await run();
+        await page.close();
+        assert(!problems.length, `errors on the page: ${problems.slice(0, 3).join(' | ')}`);
+        console.log(`ok    ${name} (${((Date.now() - t) / 1000).toFixed(0)} s)${note ? `\n      ${note}` : ''}`);
+      } catch (e) {
+        failed++;
+        console.log(`FAIL  ${name}\n      ${String(e.message).split('\n')[0]}`);
+      }
+    }
+  }),
+);
+await browser.close();
+process.kill(-server.pid);
+console.log(failed ? `${failed} of ${list.length} failed` : `All ${list.length} passed`);
+process.exit(failed ? 1 : 0);
