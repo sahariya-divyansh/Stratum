@@ -78,23 +78,23 @@ tests the signs and not the app.
 
 | Interview, 5 known answers and 4 real ones | Right side of a coin flip | Gives a verdict | Right when it does | Honest people flagged |
 |---|---|---|---|---|
-| Typical room | 63% (61 to 66) | 17% | 75% | 3% |
-| Good light, sitting still | 64% (59 to 68) | 21% | 80% | 1% |
-| Dim room, handheld phone | 64% (60 to 69) | 9% | 91% | 0% |
-| After 24 practice questions with the same person | 73% (69 to 76) | 43% | 87% | 4% |
-| With the microphone on | 66% (63 to 70) | 23% | 78% | 3% |
+| Typical room | 64% (61 to 66) | 17% | 75% | 3% |
+| Good light, sitting still | 64% (60 to 69) | 21% | 81% | 2% |
+| Dim room, handheld phone | 65% (61 to 69) | 9% | 93% | 0% |
+| After 24 practice questions with the same person | 72% (69 to 76) | 43% | 88% | 4% |
+| With the microphone on | 66% (62 to 69) | 24% | 77% | 3% |
 | With microphone, finger sensor and detail rating | 74% (70 to 77) | 50% | 84% | 6% |
 | Lying leaves no trace (control) | 49% (45 to 52) | 17% | 45% | 4% |
-| The published effect sizes are wrong | 60% (57 to 64) | 13% | 65% | 2% |
-| Someone cheating the known questions | 63% (59 to 67) | 20% | 68% | 5% |
+| The published effect sizes are wrong | 61% (57 to 64) | 13% | 69% | 2% |
+| Someone cheating the known questions | 63% (59 to 67) | 19% | 67% | 4% |
 
 | Hidden word, one of six (guessing gets 17%) | Finds it |
 |---|---|
 | 3 rounds, 3½ minutes | 46% (43 to 48) |
 | 5 rounds, 5½ minutes | 56% (53 to 58) |
-| 5 rounds with a finger sensor | 70% (65 to 75) |
+| 5 rounds with a finger sensor | 71% (65 to 76) |
 
-With no word in mind at all, it called a standout 5% of the time. The design target is 5%.
+With no word in mind at all, it called a standout 6% of the time. The design target is 5%.
 <!-- /results -->
 
 The simulated numbers show that the software does what it should in a world built from published research,
