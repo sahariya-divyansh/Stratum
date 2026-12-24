@@ -1,7 +1,7 @@
 /**
  * Compares the pulse the engine reads from real webcam video with a sensor on the finger.
  *
- *   node real/pulse.ts --pick <files.json>        lists the videos to download
+ *   node real/pulse.ts --pick <files.json> [2]    lists the videos to download, first or second group
  *   node real/pulse.ts --times <meta> <videos>    writes down when each frame was really taken
  *   node real/extract.mjs <videos> <read>         reads the faces
  *   node real/pulse.ts <read> <ppg> <meta> [--save]
@@ -23,6 +23,12 @@
  *
  * Added after downloading, before reading a face: the video files claim 24 frames a second, but the
  * logged frame times show about 30, so both the camera and the finger sensor use the logged times.
+ *
+ * What the first 40 people showed (engine of commit f54798d): average error 4.6 beats a minute (2.5 to
+ * 7.2) where the textbook method managed 2.0, because the engine sometimes settled on the wrong rhythm.
+ * It knew: all of those had a trust near zero. The engine was then changed using these clips, so they
+ * no longer count as a test. The saved result comes from a second group of 40 people, drawn from the
+ * same shuffle, and the engine was committed before their videos were downloaded.
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -38,7 +44,8 @@ if (args[0] === '--pick') {
   const all = JSON.parse(readFileSync(args[1]!, 'utf8')) as string[];
   const ids = [...new Set(all.map((f) => /^video\/(\d+)_FullHDwebcam_/.exec(f)?.[1]).filter((x): x is string => !!x))].sort();
   // Person 1020 was looked at while learning the file format, so they sit this one out.
-  const picked = shuffle(ids.filter((x) => x !== '1020'), rng(2026)).slice(0, 40);
+  const skip = args[2] === '2' ? 40 : 0;
+  const picked = shuffle(ids.filter((x) => x !== '1020'), rng(2026)).slice(skip, skip + 40);
   console.log(picked.flatMap((id) => [`${id}_FullHDwebcam_before`, `${id}_FullHDwebcam_after`]).join('\n'));
   process.exit(0);
 }

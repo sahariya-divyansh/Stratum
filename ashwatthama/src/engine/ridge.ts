@@ -34,6 +34,8 @@ export interface RidgeOptions {
   stray: number;
   /** How many grid steps the final value may move from the path to reach the nearest peak. */
   snap: number;
+  /** The usual rate in Hz, if something better than the short windows below has found it. */
+  home?: number;
 }
 
 export interface Ridge {
@@ -152,23 +154,26 @@ export function trackRidge(signals: readonly Num[], t0: number, o: RidgeOptions)
     if (wTotal > 0) for (let k = 0; k < nf; k++) S[h * nf + k]! /= wTotal;
   }
 
-  // First pass: where does this rhythm sit on the whole? Blur, because the true rate moves around.
-  const whole = new Float64Array(nf);
-  for (let h = 0; h < hops; h++) for (let k = 0; k < nf; k++) whole[k]! += S[h * nf + k]!;
-  let home = 0;
-  let best0 = -1;
-  const blur = o.stray / 2 / o.df;
-  for (let k = 0; k < nf; k++) {
-    let v = 0;
-    let g = 0;
-    for (let j = 0; j < nf; j++) {
-      const w = Math.exp(-0.5 * ((j - k) / blur) ** 2);
-      v += w * whole[j]!;
-      g += w;
-    }
-    if (v / g > best0) {
-      best0 = v / g;
-      home = k;
+  // First pass, unless the caller already knows: where does this rhythm sit on the whole? Blur, because
+  // the true rate moves around.
+  let home = o.home === undefined ? 0 : (o.home - o.lo) / o.df;
+  if (o.home === undefined) {
+    const whole = new Float64Array(nf);
+    for (let h = 0; h < hops; h++) for (let k = 0; k < nf; k++) whole[k]! += S[h * nf + k]!;
+    let best0 = -1;
+    const blur = o.stray / 2 / o.df;
+    for (let k = 0; k < nf; k++) {
+      let v = 0;
+      let g = 0;
+      for (let j = 0; j < nf; j++) {
+        const w = Math.exp(-0.5 * ((j - k) / blur) ** 2);
+        v += w * whole[j]!;
+        g += w;
+      }
+      if (v / g > best0) {
+        best0 = v / g;
+        home = k;
+      }
     }
   }
   const pull = new Float64Array(nf);

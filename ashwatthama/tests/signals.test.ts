@@ -77,7 +77,7 @@ describe('pulse from skin colour', () => {
     }
   });
   it('does not trust a camera that is too slow', () => {
-    expect(pulseReliability(0.6, 30)).toBeGreaterThan(0.9);
+    expect(pulseReliability(0.6, 30)).toBeCloseTo(0.75);
     expect(pulseReliability(0.6, 10)).toBeLessThan(0.4);
     expect(pulseReliability(0.6, 6)).toBe(0);
   });

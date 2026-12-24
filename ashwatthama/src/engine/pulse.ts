@@ -68,6 +68,66 @@ export interface PulseAnalysis {
   waveT0: number;
 }
 
+/** Seconds in one long look, its frequency step in Hz, and how far the rate wanders within it. */
+const LOOK = { win: 20, df: 0.01, blur: 0.04 } as const;
+
+/**
+ * This person's usual rate over the whole stretch, in Hz. A steady rhythm stands out far better in one
+ * long look than in many short ones. On real webcam video this halved the average error, because the
+ * short windows below sometimes settled on the wrong rhythm altogether (real/pulse.ts).
+ */
+function usualRate(signals: readonly Float64Array[], fs: number): number {
+  const nf = Math.round((PULSE_BAND.hi - PULSE_BAND.lo) / LOOK.df) + 1;
+  const total = new Float64Array(nf);
+  const n = signals[0]!.length;
+  const len = Math.min(n, Math.round(LOOK.win * fs));
+  const looks: number[] = [];
+  for (let at = 0; at + len <= n; at += Math.max(1, len >> 1)) looks.push(at);
+  if (looks[looks.length - 1]! + len < n) looks.push(n - len);
+  const p = new Float64Array(nf);
+  const y = new Float64Array(len);
+  const fade = y.map((_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (len - 1)));
+  for (const at of looks) {
+    for (const x of signals) {
+      for (let i = 0; i < len; i++) y[i] = x[at + i]! * fade[i]!;
+      let sum = 0;
+      for (let k = 0; k < nf; k++) {
+        // Goertzel's recurrence: one frequency of the spectrum without a table of sines.
+        const w = (2 * Math.PI * (PULSE_BAND.lo + k * LOOK.df)) / fs;
+        const c = 2 * Math.cos(w);
+        let a = 0;
+        let b = 0;
+        for (let i = 0; i < len; i++) {
+          const v = y[i]! + c * a - b;
+          b = a;
+          a = v;
+        }
+        p[k] = a * a + b * b - c * a * b;
+        sum += p[k]!;
+      }
+      if (sum > 0) for (let k = 0; k < nf; k++) total[k]! += p[k]! / sum;
+    }
+  }
+  const width = LOOK.blur / LOOK.df;
+  const reach = Math.ceil(4 * width);
+  let best = -1;
+  let home = 0;
+  for (let k = 0; k < nf; k++) {
+    let v = 0;
+    let g = 0;
+    for (let j = Math.max(0, k - reach); j <= Math.min(nf - 1, k + reach); j++) {
+      const w = Math.exp(-0.5 * ((j - k) / width) ** 2);
+      v += w * total[j]!;
+      g += w;
+    }
+    if (v / g > best) {
+      best = v / g;
+      home = k;
+    }
+  }
+  return PULSE_BAND.lo + home * LOOK.df;
+}
+
 /**
  * `rois` holds one [r, g, b] trace per skin region, all sampled at times `t`.
  * `hop` trades detail for speed; 0.5 s suits event analysis, 1 s suits the live readout.
@@ -81,7 +141,14 @@ export function analysePulse(
 ): PulseAnalysis {
   const waves: Float64Array[] = [];
   const slow: Float64Array[] = [];
-  for (const [r, g, b] of rois) {
+  // The whole face, then each region: noise that differs between regions fades in the average, and
+  // noise that hits one region leaves the others clean.
+  const face = [0, 1, 2].map((c) => {
+    const v = new Float64Array(t.length);
+    for (const roi of rois) for (let i = 0; i < v.length; i++) v[i]! += roi[c]![i]! / rois.length;
+    return v;
+  }) as [Float64Array, Float64Array, Float64Array];
+  for (const [r, g, b] of [face, ...rois]) {
     const raw = pos(
       resample(t, r, t0, t1, PULSE_FS),
       resample(t, g, t0, t1, PULSE_FS),
@@ -108,6 +175,7 @@ export function analysePulse(
     near: 0.12,
     stray: 0.11,
     snap: 2,
+    ...(slow.length ? { home: usualRate(slow, RIDGE_FS) } : {}),
   });
   for (let i = 0; i < rate.f.length; i++) rate.f[i]! *= 60;
 
@@ -124,12 +192,14 @@ export function analysePulse(
 
 /**
  * Turns path confidence into a 0..1 reliability: the squared correlation between measured and true
- * changes in heart rate around an answer, fitted on simulated people whose true rate is known.
- * Below 0.25 a measured change says nothing; above 0.45 it is close to a chest strap.
+ * changes in heart rate around an answer. Measured twice, on simulated people in good, typical and dim
+ * rooms and on real webcam video with a finger sensor, and set to suit both. Below 0.26 a reading can
+ * be a steady rhythm that isn't the heart, so its changes say nothing. From 0.35 up it follows the
+ * truth well, but never perfectly.
  */
 export const pulseReliability = (conf: number, fps = 30): number =>
-  0.92 *
-  Math.min(1, Math.max(0, (conf - 0.25) / 0.2)) *
+  0.75 *
+  Math.min(1, Math.max(0, (conf - 0.26) / 0.09)) *
   // A slow camera takes too few looks at each beat, and what is left can still look like a rhythm.
   Math.min(1, Math.max(0, (fps - 7) / 8));
 
