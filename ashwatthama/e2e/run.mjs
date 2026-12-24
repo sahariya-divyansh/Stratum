@@ -3,6 +3,7 @@
 //
 //   npm run e2e            everything
 //   npm run e2e -- camera  only checks whose name contains "camera"
+//   SITE=https://… npm run e2e   the same checks against a deployed site
 import { spawn, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
@@ -13,11 +14,12 @@ const out = fileURLToPath(new URL('./out/', import.meta.url));
 mkdirSync(out, { recursive: true });
 const { chromium } = createRequire(import.meta.url)('playwright');
 const PORT = 4179;
-const URL_ = `http://127.0.0.1:${PORT}/`;
+const SITE = process.env.SITE;
+const URL_ = SITE ?? `http://127.0.0.1:${PORT}/`;
 
 spawnSync('npx', ['rolldown', 'e2e/fake-camera.ts', '-f', 'iife', '-n', 'Fake', '-o', 'e2e/out/fake-camera.js'], { cwd: root, stdio: 'ignore' });
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], { cwd: root, stdio: 'ignore', detached: true });
-for (let i = 0; i < 50; i++) {
+const server = !SITE && spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], { cwd: root, stdio: 'ignore', detached: true });
+for (let i = 0; i < 50 && !SITE; i++) {
   if (await fetch(URL_).then((r) => r.ok, () => false)) break;
   await new Promise((r) => setTimeout(r, 200));
 }
@@ -199,6 +201,6 @@ await Promise.all(
   }),
 );
 await browser.close();
-process.kill(-server.pid);
+if (server) process.kill(-server.pid);
 console.log(failed ? `${failed} of ${list.length} failed` : `All ${list.length} passed`);
 process.exit(failed ? 1 : 0);

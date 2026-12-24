@@ -1,0 +1,60 @@
+<!doctype html><meta charset="utf-8" />
+<script type="module">
+  // Feeds decoded video frames, one at a time and with their true timestamps, to the app's own face
+  // reader. Nothing is skipped, however slow the machine, so results don't depend on it.
+  const worker = new Worker(new URL('../src/camera/reader.worker.ts', import.meta.url), { type: 'module' });
+  const waiting = [];
+  const ready = new Promise((resolve, reject) => {
+    worker.onmessage = ({ data }) => {
+      if (data.type === 'ready') resolve();
+      else if (data.type === 'failed') reject(new Error(data.message));
+      else {
+        data.image.close();
+        waiting.shift()(data.sample);
+      }
+    };
+  });
+  const at = (p) => new URL(p, location.origin).href;
+  worker.postMessage({ type: 'init', wasm: at('/mediapipe/wasm'), model: at('/mediapipe/face_landmarker.task'), prefer: 'CPU' });
+
+  let clock = 0;
+  window.extract = async (url, w, h, fps) => {
+    await ready;
+    const size = w * h * 4;
+    const reader = (await fetch(url)).body.getReader();
+    const out = [];
+    let part = new Uint8ClampedArray(size);
+    let have = 0;
+    const jobs = [];
+    // The face model wants time to run forward across clips.
+    const start = (clock = Math.ceil(clock + 5));
+    const send = async (pixels, i) => {
+      const image = await createImageBitmap(new ImageData(pixels, w, h));
+      const t = start + i / fps;
+      const got = new Promise((r) => waiting.push(r));
+      worker.postMessage({ type: 'frame', image, t }, [image]);
+      const s = await got;
+      clock = t;
+      out[i] = { ...s, t: i / fps, rgb: Array.from(s.rgb, (v) => +v.toFixed(3)) };
+    };
+    for (let n = 0; ; ) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      for (let k = 0; k < value.length; ) {
+        const take = Math.min(size - have, value.length - k);
+        part.set(value.subarray(k, k + take), have);
+        have += take;
+        k += take;
+        if (have === size) {
+          jobs.push(send(part, n++));
+          part = new Uint8ClampedArray(size);
+          have = 0;
+          if (jobs.length > 3) await jobs.shift();
+        }
+      }
+    }
+    await Promise.all(jobs);
+    return out;
+  };
+  window.isReady = ready.then(() => true);
+</script>
