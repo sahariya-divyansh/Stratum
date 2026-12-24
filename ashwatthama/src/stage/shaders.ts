@@ -12,7 +12,7 @@ vec3 heat(float h) {
   return mix(c, ${vec3(HEAT[4])}, clamp(h - 3.0, 0.0, 1.0));
 }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
-// How brightly each of the last three heartbeats lights a point at distance s from the gem.
+// How brightly each of the last three heartbeats lights a point at distance s from between the eyebrows.
 float beatLight(float s, vec3 ages, float speed, float width) {
   vec3 d = (vec3(s) - ages * speed) / width;
   vec3 e = exp(-d * d) * exp(-ages * 0.55) * step(vec3(0.0), ages);
@@ -88,7 +88,7 @@ void main() {
 export const FACE_V = `${COMMON}${PLACE}
 layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec3 aNormal;
-layout(location = 2) in vec4 aSkin; // heat, brow, distance from gem, edge
+layout(location = 2) in vec4 aSkin; // heat, brow, distance from between the eyebrows, edge
 layout(location = 3) in vec2 aUv;
 layout(location = 4) in vec3 aRest;
 out vec3 vN, vRest;
@@ -118,7 +118,7 @@ void main() {
     float l = dot(texture(uVideo, vUv).rgb, vec3(0.3, 0.59, 0.11));
     h = 0.1 + 0.62 * smoothstep(0.08, 0.92, l) + 0.16 * vSkin.x + 0.2 * rim;
   } else h -= 0.2 * vSkin.y;
-  // Blood arriving: a soft wave that starts at the gem and washes outward.
+  // Blood arriving: a soft wave that starts between the eyebrows and washes outward.
   float beat = beatLight(vSkin.z, uBeats, 1.5, 0.16) * uTrust;
   h += 0.2 * beat;
   // Height lines, like a survey map of the face.
@@ -251,7 +251,7 @@ void main() {
   o = vec4(c, body * 0.9) * uShow;
 }`;
 
-/** The gem between the eyebrows, where the pulse is read best. */
+/** Measuring rings over the patches of skin the pulse is read from. */
 export const MARK_V = `${COMMON}${PLACE}
 layout(location = 0) in vec4 aP; // point, radius in face heights
 layout(location = 1) in vec4 aC; // colour, spare
@@ -273,20 +273,18 @@ in vec2 vQ;
 in vec4 vC;
 in float vR;
 out vec4 o;
-uniform float uShow, uTime, uGem;
+uniform float uShow, uTime, uKick;
 void main() {
   float d = length(vQ);
   float a = 0.0;
   float solid = 0.0;
-  // A cut stone that flares on each beat.
-  float ang = atan(vQ.y, vQ.x);
-  float facet = vR * (0.86 + 0.14 * cos(ang * 6.0));
-  float body = 1.0 - smoothstep(facet - 0.8, facet + 0.8, d);
-  float cut = 0.55 + 0.45 * cos(ang * 6.0 + 0.6) * smoothstep(vR * 0.3, vR, d);
-  float flare = exp(-d / (vR * (0.8 + 1.1 * uGem)));
-  float star = exp(-abs(vQ.x) / (vR * 0.1)) * exp(-abs(vQ.y) / (vR * (0.5 + 2.2 * uGem)));
-  star += exp(-abs(vQ.y) / (vR * 0.1)) * exp(-abs(vQ.x) / (vR * (0.4 + 3.0 * uGem)));
-  a = body * cut * (0.8 + 0.6 * uGem) + flare * (0.35 + 0.6 * uGem) + star * uGem * 0.8;
-  solid = body * 0.7;
+  float line = max(1.0, vR * 0.1);
+  float ring = 1.0 - smoothstep(line * 0.5, line * 0.5 + 1.0, abs(d - vR));
+  float core = 1.0 - smoothstep(vR * 0.16, vR * 0.16 + 1.0, d);
+  // Every beat sends one ripple outward.
+  float ripple = (1.0 - smoothstep(0.0, line * 1.8, abs(d - vR * (1.0 + 2.2 * (1.0 - uKick))))) * uKick;
+  float halo = exp(-abs(d - vR) / (vR * 0.55)) * (0.1 + 0.3 * uKick);
+  a = ring * (0.7 + 0.5 * uKick) + core * (0.5 + 0.6 * uKick) + ripple * 0.7 + halo;
+  solid = max(ring, core) * 0.6;
   o = vec4(vC.rgb * a, solid) * uShow;
 }`;

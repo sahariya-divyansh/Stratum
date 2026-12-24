@@ -99,7 +99,7 @@ export function fakeCamera(seed = 3, room: Partial<Room> = {}, change?: (t: Trai
     };
     const rgb = s.rgb;
     const brow = ink([rgb[3]!, rgb[4]!, rgb[5]!]);
-    const gem = ink([rgb[0]!, rgb[1]!, rgb[2]!]);
+    const glabella = ink([rgb[0]!, rgb[1]!, rgb[2]!]);
     const cl = ink([rgb[6]!, rgb[7]!, rgb[8]!]);
     const cr = ink([rgb[9]!, rgb[10]!, rgb[11]!]);
     // Shirt: striped, so there is something to follow as the chest rises.
@@ -149,7 +149,7 @@ export function fakeCamera(seed = 3, room: Partial<Room> = {}, change?: (t: Trai
         const up = Math.max(0, Math.min(1, (p.top - 3) / 2.2));
         const mid = Math.exp(-((p.side / 1.6) ** 2));
         const side = p.side > 0 ? cl : cr;
-        let c = [0, 1, 2].map((d) => side[d]! * (1 - up) + up * (gem[d]! * mid + brow[d]! * (1 - mid)));
+        let c = [0, 1, 2].map((d) => side[d]! * (1 - up) + up * (glabella[d]! * mid + brow[d]! * (1 - mid)));
         const tint = (to: readonly number[], a: number): void => {
           c = c.map((x, d) => x * (1 - a) + to[d]! * a);
         };

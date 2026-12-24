@@ -1,4 +1,5 @@
 import data from '../data/results.json' with { type: 'json' };
+import pulse from '../data/pulse.json' with { type: 'json' };
 import real from '../data/real.json' with { type: 'json' };
 import speech from '../data/speech.json' with { type: 'json' };
 import timing from '../data/timing.json' with { type: 'json' };
@@ -130,6 +131,34 @@ export function accuracy(rig: Rig, go: (r: string) => void): View {
         'p',
         { class: 'aside' },
         'The first version noticed only 74% of these sentences, and this test is how that came to light. The last row comes from two other people narrating a story. Mouths keep moving while the voice is silent, so the camera misses most pauses, and that sign needs the microphone.',
+      ),
+    ),
+
+    h('section', {},
+      h('h2', {}, 'Can it read a pulse?'),
+      h(
+        'p',
+        {},
+        `It watched ${pulse.people} people sit in front of a webcam, at rest and just after exercise, while a sensor on their finger recorded the real thing. This is how far off it was, in beats a minute.`,
+      ),
+      h(
+        'table',
+        { class: 'plain' },
+        h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, 'Average error'), h('th', {}, 'Middle error'))),
+        h(
+          'tbody',
+          {},
+          ...[
+            [`When it trusts itself, ${pct(pulse.trusted.share)} of clips`, pulse.trusted.error, pulse.trusted.middle],
+            ['All clips', pulse.ours[0]!, pulse.middle],
+            ['Textbook method, all clips', pulse.textbook[0]!, pulse.textbookMiddle],
+          ].map(([name, a, m]) => h('tr', {}, h('th', {}, String(name)), h('td', {}, Number(a).toFixed(1)), h('td', {}, Number(m).toFixed(1)))),
+        ),
+      ),
+      h(
+        'p',
+        { class: 'aside' },
+        `On average it does no better than the textbook method. What it adds is knowing when it is wrong: ${pct(pulse.trusted.within5)} of the readings it trusts are within 5 beats, and only those count toward a verdict. These people played no part in tuning it. They sat still in decent light, and nobody noted their skin tone, so the simulation further down is still the only check on that.`,
       ),
     ),
 

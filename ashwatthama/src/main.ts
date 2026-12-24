@@ -37,7 +37,7 @@ function show(): void {
     h(
       'header',
       { class: 'bar' },
-      h('a', { class: 'bar-home', href: '#/', 'aria-label': 'Ashwatthama, home', lang: 'sa' }, 'अश्वत्थामा'),
+      h('a', { class: 'bar-home', href: '#/', 'aria-label': 'Ashwatthama, home', translate: 'no' }, 'Ashwatthama'),
       h(
         'nav',
         { 'aria-label': 'Pages' },

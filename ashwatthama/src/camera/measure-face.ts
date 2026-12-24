@@ -2,7 +2,7 @@ import { ROIS, type Roi, type Sample } from '../engine/recorder.ts';
 
 /** Landmark numbers are MediaPipe's. "R" and "L" are the subject's own right and left. */
 export const REGIONS: Record<Roi, readonly number[]> = {
-  gem: [108, 151, 337, 336, 285, 8, 55, 107],
+  glabella: [108, 151, 337, 336, 285, 8, 55, 107],
   brow: [67, 109, 10, 338, 297, 299, 337, 151, 108, 69],
   cheekL: [347, 346, 352, 411, 425, 266, 330],
   cheekR: [118, 117, 123, 187, 205, 36, 101],

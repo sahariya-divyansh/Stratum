@@ -220,11 +220,20 @@ const checks = {
   },
   async 'every page fits a phone'() {
     const { page, problems } = await open('', PHONE);
-    for (const r of ['', 'start', 'accuracy', 'research', 'sensors']) {
-      await page.evaluate((x) => (location.hash = `#/${x}`), r);
-      await page.waitForTimeout(400);
-      const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-      assert(wide <= 0, `/${r} is ${wide}px too wide`);
+    // From the narrowest phones still in use up to current ones.
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const r of ['', 'start', 'accuracy', 'research', 'sensors']) {
+        await page.evaluate((x) => (location.hash = `#/${x}`), r);
+        await page.waitForTimeout(300);
+        const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        assert(wide <= 0, `/${r} is ${wide}px too wide at ${width}px`);
+        const bar = await page.evaluate(() => {
+          const [home, nav] = document.querySelector('.bar').children;
+          return nav.getBoundingClientRect().left - home.getBoundingClientRect().right;
+        });
+        assert(bar >= 6, `the menu runs into the name at ${width}px`);
+      }
     }
     return { page, problems };
   },

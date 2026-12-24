@@ -84,7 +84,7 @@ export const TOPICS: readonly Topic[] = [
     title: 'Who gets misread',
     body: [
       'Autistic adults telling the truth were seen as more deceptive than other people by 1,410 viewers. No single behaviour explained it [lim2021]. Nervous people, people who are ill or tired, and people speaking a second language face the same risk.',
-      'Culture matters less than people think for the signs themselves. Whole-body movement went with guilt in both South Asian and White British volunteers [vanderzee2019], and lies sounded thinner in Hindi and in English [dando2023]. How people talk in a second language does shift, which can fool a listener.',
+      'Culture matters less than people think for the signs themselves. Whole-body movement went with guilt in both South Asian and White British volunteers [vanderzee2019], and in a study of people speaking their first and second languages, lies sounded thinner in both [dando2023]. How people talk in a second language does shift, which can fool a listener.',
       'Being told that a machine suspects someone changes behaviour. People who ask for its opinion tend to accuse when it does [vonschenk2024], while others overrule it exactly when it is most sure [loconte2025].',
       'Rare lies make everything worse. Most people tell few lies, and a small group tells most of them [serota2010]. If 1 person in 20 lies, even a fairly good detector mostly accuses honest people. The US National Research Council warned about exactly this when it reviewed the polygraph [nrc2003] [apa].',
     ],
@@ -94,8 +94,10 @@ export const TOPICS: readonly Topic[] = [
     id: 'law',
     title: 'What the law says',
     body: [
-      'India. In Selvi v State of Karnataka (2010) the Supreme Court held that forcing someone to take a polygraph, brain-mapping or narco test breaks the right against self-incrimination in Article 20(3). A volunteer still gets safeguards [selvi2010].',
+      'Rules differ from country to country, so check your own before pointing this at anyone.',
+      'United States. Since 1988 most private employers have been barred from using lie detectors on staff or applicants. The law covers voice-stress analysers and similar devices as well as the polygraph, but not government employers [eppa].',
       'European Union. Since February 2025 it is illegal to use AI to infer emotions at work or in schools, apart from medical and safety uses. Lie detectors used by police or at borders count as high risk [aiact].',
+      'Elsewhere. Employees in Ontario, Canada, have the right to refuse a lie detector test [ontario2000]. New South Wales in Australia has banned them for job and insurance decisions since 1983 [nsw1983]. India’s Supreme Court ruled in 2010 that nobody can be forced to take one [selvi2010].',
       'The record so far is not encouraging. A European border trial flagged a reporter who had answered every question honestly, marking four of sixteen answers as false [intercept2019]. Its developers had tested it on 32 people [techreview2020] [sanchez2019].',
     ],
     so: 'The interview asks for the other person’s agreement before the camera starts. It isn’t built for hiring, policing, schools or borders.',
@@ -108,14 +110,5 @@ export const TOPICS: readonly Topic[] = [
       'What is different here: it works out a real chance level for each test, learns one person’s own tells, publishes simulated results including the ones that make it look bad, and says “can’t tell” most of the time.',
     ],
     so: 'Everything runs in the browser, and the code and every experiment are open to check.',
-  },
-  {
-    id: 'name',
-    title: 'Why it is called Ashwatthama',
-    body: [
-      'In the Drona Parva, Yudhishthira tells Drona clearly that Ashwatthama is dead and then, too quietly to hear, adds the word elephant. Until that moment his chariot had stayed four fingers above the earth. After it, his horses touched the ground [ganguli]. In the critical edition the line is 7.164.106.',
-      'Ashwatthama is also said to have been born with a gem on his forehead [gem]. By coincidence that is where a camera reads the pulse best.',
-    ],
-    so: 'The wheel on screen floats four fingers high for an honest reading and comes down as the reading leans the other way.',
   },
 ];

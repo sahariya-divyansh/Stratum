@@ -83,7 +83,8 @@ describe('a whole sitting', () => {
     }
     expect(sure).toBeGreaterThan(6);
     expect(wrong).toBeLessThan(2);
-  });
+    // Ten minutes of pretend video, which takes a slow computer more than the usual five seconds.
+  }, 40_000);
   it('can be ended by hand when lips barely move', () => {
     const host = new EngineHost();
     const who = person(6);

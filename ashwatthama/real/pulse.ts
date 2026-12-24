@@ -170,7 +170,13 @@ const out = {
   textbook: ranged(err('textbook')),
   middle: median(rows.map((r) => Math.abs(r.ours - r.real))),
   within5: within(rows, 5),
-  trusted: { share: trusted.length / rows.length, error: err('ours')(trusted), within5: within(trusted, 5) },
+  textbookMiddle: median(rows.map((r) => Math.abs(r.textbook - r.real))),
+  trusted: {
+    share: trusted.length / rows.length,
+    error: err('ours')(trusted),
+    middle: median(trusted.map((r) => Math.abs(r.ours - r.real))),
+    within5: within(trusted, 5),
+  },
   doubted: { error: doubted.length ? err('ours')(doubted) : 0 },
   exercise: { pairs: pairs.length, real: mean(pairs.map((p) => p.real)), ours: mean(pairs.map((p) => p.ours)), sameWay: mean(pairs.map((p) => (p.real * p.ours > 0 ? 1 : 0))) },
 };

@@ -5,6 +5,7 @@ const r = JSON.parse(await readFile(new URL('../src/data/results.json', import.m
 const real = JSON.parse(await readFile(new URL('../src/data/real.json', import.meta.url), 'utf8'));
 const timing = JSON.parse(await readFile(new URL('../src/data/timing.json', import.meta.url), 'utf8'));
 const speech = JSON.parse(await readFile(new URL('../src/data/speech.json', import.meta.url), 'utf8'));
+const pulse = JSON.parse(await readFile(new URL('../src/data/pulse.json', import.meta.url), 'utf8'));
 const pct = (s) => `${Math.round(100 * s.p)}%`;
 const band = (s) => `${pct(s)} (${Math.round(100 * s.lo)} to ${Math.round(100 * s.hi)})`;
 const T = r.topics;
@@ -49,6 +50,15 @@ const table = [
   `| Sentences noticed | ${whole(speech.lips.noticed)} | ${whole(speech.ear.noticed)} |`,
   `| Start of speech, off by | ${speech.lips.start.toFixed(2)} s | ${speech.ear.start.toFixed(2)} s |`,
   `| Longer pauses noticed | ${whole(speech.lips.pausesSeen)} | ${whole(speech.ear.pausesSeen)} |`,
+  '',
+  `**It can read a real pulse.** ${pulse.people} people on a webcam with a sensor on their finger`,
+  '([MCD-rPPG](https://doi.org/10.1145/3746027.3758255)), none of them used to tune it.',
+  '',
+  '| Off by, in beats a minute | Average | Middle |',
+  '|---|---|---|',
+  `| When it trusts itself, ${whole(pulse.trusted.share)} of clips | ${pulse.trusted.error.toFixed(1)} | ${pulse.trusted.middle.toFixed(1)} |`,
+  `| All clips | ${pulse.ours[0].toFixed(1)} | ${pulse.middle.toFixed(1)} |`,
+  `| Textbook method, all clips | ${pulse.textbook[0].toFixed(1)} | ${pulse.textbookMiddle.toFixed(1)} |`,
   '',
   `**On simulated people, better than that.** Measured on ${r.people.toLocaleString('en')} simulated people. Ranges are 95% confidence.`,
   '',

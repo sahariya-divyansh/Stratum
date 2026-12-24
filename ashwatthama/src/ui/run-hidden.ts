@@ -5,16 +5,12 @@ import { recall, remember } from './memory.ts';
 import type { Readouts } from './readouts.ts';
 import type { Sitting } from './session.ts';
 
-/** Six equally likely words. The seventh warms people up and is never scored. */
-export const WORDS = [
-  { sa: 'गज', name: 'Elephant' },
-  { sa: 'अश्व', name: 'Horse' },
-  { sa: 'सिंह', name: 'Lion' },
-  { sa: 'मयूर', name: 'Peacock' },
-  { sa: 'नाग', name: 'Serpent' },
-  { sa: 'गरुड', name: 'Eagle' },
-] as const;
-const WARM_UP = { sa: 'वृषभ', name: 'Bull' } as const;
+/**
+ * Six everyday words of about the same length. Plain things on purpose: an animal or a symbol can stir
+ * people up in some places and not in others. The seventh warms people up and is never scored.
+ */
+export const WORDS = ['River', 'Apple', 'Chair', 'Cloud', 'Train', 'House'] as const;
+const WARM_UP = 'Table';
 
 const minutes = (rounds: number): string => {
   const halves = Math.round(((WORDS.length * rounds + 1) * (HIDDEN.show + HIDDEN.gap) + 16) / 30);
@@ -28,7 +24,7 @@ export async function runHidden(s: Sitting, _: Readouts | null): Promise<void> {
   // The face would be a distraction, and seeing your own pulse changes it. Leave only a dim tree.
   s.rig.stage.reveal(0, 0.3);
   s.rig.stage.layout({ x: 0.5, y: 0.42, unit: window.innerHeight * 0.34 });
-  const word = h('p', { class: 'flash-word', lang: 'sa' });
+  const word = h('p', { class: 'flash-word' });
   const name = h('p', { class: 'flash-name' });
   const flash = h('div', { class: 'flash', 'aria-live': 'off' }, word, name);
   const earth = h('i');
@@ -63,8 +59,8 @@ export async function runHidden(s: Sitting, _: Readouts | null): Promise<void> {
   const plan = planShowings(WORDS.length, rounds, Math.random);
   for (const [i, { item, round }] of plan.entries()) {
     const w = item < 0 ? WARM_UP : WORDS[item]!;
-    word.textContent = w.sa;
-    name.textContent = w.name;
+    word.textContent = w;
+    name.textContent = '';
     flash.classList.add('is-on');
     count.textContent = `${i + 1} of ${plan.length}`;
     await s.rig.call('show', item, round);
@@ -98,7 +94,7 @@ function pick(s: Sitting): Promise<number> {
         h(
           'ul',
           { class: 'words' },
-          ...WORDS.map((w) => h('li', {}, h('span', { lang: 'sa' }, w.sa), h('span', {}, w.name))),
+          ...WORDS.map((w) => h('li', {}, w)),
         ),
         h(
           'p',
@@ -148,8 +144,8 @@ function reveal(s: Sitting, r: HiddenResult, secret: number): void {
     verdict.append(h('button', { class: 'button', onClick: s.again }, 'Try another test'));
     tally.textContent =
       secret === r.best
-        ? `Right. The simulated person was hiding ${article(WORDS[secret]!.name)}.`
-        : `Wrong. The simulated person was hiding ${article(WORDS[secret]!.name)}.`;
+        ? `Right. The simulated person was hiding ${article(WORDS[secret]!)}.`
+        : `Wrong. The simulated person was hiding ${article(WORDS[secret]!)}.`;
   } else {
     verdict.append(
       h('button', { class: 'button', onClick: mark(true) }, 'Yes, that’s it'),
@@ -161,7 +157,7 @@ function reveal(s: Sitting, r: HiddenResult, secret: number): void {
     h(
       'div',
       { class: 'panel panel-wide result' },
-      h('h2', { tabindex: -1 }, clear ? `${s.sim ? 'They were' : 'You were'} hiding ${article(best.name)}` : `Maybe ${article(best.name)}, but it isn’t clear`),
+      h('h2', { tabindex: -1 }, clear ? `${s.sim ? 'They were' : 'You were'} hiding ${article(best)}` : `Maybe ${article(best)}, but it isn’t clear`),
       h(
         'ul',
         { class: 'bars' },
@@ -169,7 +165,7 @@ function reveal(s: Sitting, r: HiddenResult, secret: number): void {
           h(
             'li',
             { class: i === r.best ? 'is-best' : '' },
-            h('span', {}, WORDS[i]!.name),
+            h('span', {}, WORDS[i]!),
             h('i', { style: { '--p': String(it.p) } }),
             h('b', {}, pct(it.p)),
           ),

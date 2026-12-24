@@ -1,7 +1,8 @@
 # Ashwatthama
 
 A camera that looks for signs of lying in a face, compares them with that person's own normal, and
-says so when it can't tell. It runs entirely in the browser: no server, no account, no upload.
+says so when it can't tell. It runs entirely in the browser: no server, no account, no upload. It never
+listens to the words, so it works in any language.
 
 **Try it: [ashwatthama-nu.vercel.app](https://ashwatthama-nu.vercel.app)**
 
@@ -63,6 +64,15 @@ tests the signs and not the app.
 | Sentences noticed | 100% | 100% |
 | Start of speech, off by | 0.21 s | 0.08 s |
 | Longer pauses noticed | 31% | 92% |
+
+**It can read a real pulse.** 40 people on a webcam with a sensor on their finger
+([MCD-rPPG](https://doi.org/10.1145/3746027.3758255)), none of them used to tune it.
+
+| Off by, in beats a minute | Average | Middle |
+|---|---|---|
+| When it trusts itself, 64% of clips | 1.1 | 0.6 |
+| All clips | 4.3 | 0.8 |
+| Textbook method, all clips | 3.3 | 0.5 |
 
 **On simulated people, better than that.** Measured on 16,300 simulated people. Ranges are 95% confidence.
 
@@ -129,10 +139,8 @@ node real/score.ts …          # and the checks on real people: score.ts, timin
 
 ## The name
 
-In the Mahabharata, Yudhishthira tells Drona that Ashwatthama is dead, then adds under his breath that he
-means the elephant. Until that half-truth his chariot had floated four fingers above the ground. The wheel
-on screen does the same. Ashwatthama was also born with a gem between his eyebrows, which happens to be
-the best place for a camera to read a pulse.
+Say it ash-wat-THAH-ma. It is the name at the centre of an ancient story about a half-truth, where every word
+said out loud was true and the important part was whispered.
 
 ## Licence
 

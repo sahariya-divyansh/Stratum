@@ -14,7 +14,7 @@ const SIGNALS: { channel: Channel; name: string; how: string }[] = [
   { channel: 'eyes', name: 'Blinks', how: 'Hard thinking holds blinks back. Looking away is shown too, but it means almost nothing.' },
   { channel: 'face', name: 'Face', how: 'Pressed lips and a working brow. Split-second expressions are shown but not counted.' },
   { channel: 'head', name: 'Head', how: 'How much it moves compared with a calm answer.' },
-  { channel: 'timing', name: 'Timing', how: 'How long before they speak, and how long they go on, timed by watching their lips.' },
+  { channel: 'timing', name: 'Timing', how: 'How long before they speak, and how long they go on, timed by watching their lips or by sound.' },
 ];
 
 export interface View {
@@ -60,15 +60,15 @@ export function landing(rig: Rig, go: (route: string) => void): View {
     ),
   );
 
-  const loud = h('span', { class: 'loud' }, 'Ashwatthama is dead');
-  const hush = h('span', { class: 'hush' }, 'the elephant');
+  const loud = h('span', { class: 'loud' }, 'I was at home');
+  const hush = h('span', { class: 'hush' }, 'after midnight');
   const story = h(
     'section',
     { class: 'story' },
-    h('p', {}, 'In the Mahabharata, no one can defeat Drona while he believes his son Ashwatthama is alive. So an elephant with the same name is killed, and Drona asks the one man who never lies. Yudhishthira answers:'),
-    h('p', { class: 'half-truth', 'aria-label': 'Ashwatthama is dead. Then, under his breath: the elephant.' }, loud, hush),
-    h('p', {}, 'Until then his chariot had floated four fingers above the ground. After that sentence it came down to earth.'),
-    h('p', {}, 'This is named after the half he said out loud. It looks for signs of the half he didn’t. Ashwatthama himself was born with a gem between his eyebrows, which happens to be where a camera reads the pulse best.'),
+    h('p', {}, 'Someone is asked where they were last night. They answer:'),
+    h('p', { class: 'half-truth', 'aria-label': 'I was at home. Left unsaid: after midnight.' }, loud, hush),
+    h('p', {}, 'Every word they said out loud is true. The lie is in the part they left out.'),
+    h('p', {}, 'No camera can hear that part. It can only notice that something changed: a faster pulse, a shorter answer, a longer pause. That is all this does. It never listens to the words, so it works in any language.'),
   );
 
   const biggest = Math.max(...CUES.map((c) => Math.abs(c.d)));

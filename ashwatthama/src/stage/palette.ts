@@ -11,7 +11,7 @@ export const INK: Record<Channel, string> = {
   sensor: '#f3efd9',
 };
 
-/** Heat ramp for skin, dark to light: kohl, neem, verdigris, mint, ghee. */
+/** Heat ramp for skin, dark to light: night, forest, verdigris, mint, cream. */
 export const HEAT = ['#03100d', '#0a4437', '#2d9c78', '#9be0b3', '#f4f1c6'] as const;
 
 export const rgb = (hex: string): [number, number, number] => [

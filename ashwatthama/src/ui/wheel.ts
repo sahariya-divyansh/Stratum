@@ -1,46 +1,43 @@
 import { calm, h, s } from './dom.ts';
 
 /**
- * The truth gauge. In the Mahabharata, Yudhishthira's chariot rode four fingers above the ground
- * because he had never lied. When he told Drona a half-truth, it came down to earth. Here the wheel
- * floats at a height set by the current reading and turns one notch with every heartbeat.
+ * The truth gauge: the escape wheel of a mechanical watch, which moves on by one tooth at every tick.
+ * Here a tick is a heartbeat. The wheel floats high while a reading looks honest and sinks to the
+ * ground as it leans the other way.
  */
 const R = 96;
 const GROUND = 262;
-const FINGER = 13;
+const STEP = 13;
+const TEETH = 16;
 
 function drawing(): SVGGElement {
-  const g = s('g', { fill: 'none', stroke: 'currentColor' });
+  const g = s('g', { fill: 'none', stroke: 'currentColor', 'stroke-linejoin': 'round' });
   const ring = (r: number, w: number): SVGElement => s('circle', { r, 'stroke-width': w });
-  g.append(ring(R, 1.7), ring(87.5, 0.9), ring(78, 1.1), ring(75, 0.5));
-  for (let i = 0; i < 56; i++) {
-    const a = (i / 56) * 2 * Math.PI;
-    g.append(s('circle', { cx: 91.8 * Math.cos(a), cy: 91.8 * Math.sin(a), r: 1.5, fill: 'currentColor', stroke: 'none' }));
+  const at = (r: number, deg: number): string => {
+    const a = (deg * Math.PI) / 180;
+    return `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`;
+  };
+  // Each tooth leans into the turn and ends in a small flat foot, the part a real watch pushes against.
+  const pitch = 360 / TEETH;
+  let rim = `M ${at(78, 0)}`;
+  for (let i = 0; i < TEETH; i++) {
+    const a = i * pitch;
+    rim += ` A 78 78 0 0 1 ${at(78, a + 9)} Q ${at(82, a + 14)} ${at(R, a + 17.5)} L ${at(R - 3.5, a + 21)} Q ${at(83, a + 17.5)} ${at(78, a + pitch)}`;
   }
-  for (let i = 0; i < 16; i++) {
-    const wide = i % 2 === 0;
-    const spoke = s('g', { transform: `rotate(${i * 22.5})` });
-    if (wide) {
-      spoke.append(
-        s('path', { d: 'M -2 -20 C -3 -32 -8 -38 -7.5 -48 C -7 -58 -3 -62 -2.6 -75 L 2.6 -75 C 3 -62 7 -58 7.5 -48 C 8 -38 3 -32 2 -20 Z', 'stroke-width': 1 }),
-        s('circle', { cy: -48, r: 4.4, 'stroke-width': 0.9 }),
-        s('circle', { cy: -48, r: 1.4, fill: 'currentColor', stroke: 'none' }),
-      );
-    } else {
-      spoke.append(
-        s('path', { d: 'M 0 -20 V -75', 'stroke-width': 0.9 }),
-        s('circle', { cy: -34, r: 1.7, fill: 'currentColor', stroke: 'none' }),
-        s('path', { d: 'M 0 -52 l 3 5 l -3 5 l -3 -5 Z', 'stroke-width': 0.8 }),
-        s('circle', { cy: -63, r: 1.7, fill: 'currentColor', stroke: 'none' }),
-      );
-    }
-    g.append(spoke);
+  g.append(s('path', { d: `${rim} Z`, 'stroke-width': 1.5 }), ring(71, 1.1), ring(60, 0.5));
+  for (let i = 0; i < 80; i++) {
+    const long = i % 5 === 0;
+    g.append(s('path', { d: `M 0 ${long ? -61 : -65} V -69`, 'stroke-width': long ? 1 : 0.6, transform: `rotate(${i * 4.5})` }));
   }
-  for (let i = 0; i < 12; i++) {
-    g.append(s('path', { d: 'M 0 -13 Q 4 -17 0 -20.5 Q -4 -17 0 -13', 'stroke-width': 0.8, transform: `rotate(${i * 30})` }));
+  for (let i = 0; i < 4; i++) {
+    g.append(
+      s('path', { d: 'M -5 -15.5 C -2.6 -26 -2 -40 -4.4 -60 M 5 -15.5 C 2.6 -26 2 -40 4.4 -60', 'stroke-width': 1.1, transform: `rotate(${i * 90})` }),
+      s('circle', { cy: -51, r: 1.5, 'stroke-width': 0.8, transform: `rotate(${i * 90})` }),
+      s('path', { d: 'M -22 -22 A 31.1 31.1 0 0 1 22 -22', 'stroke-width': 0.6, transform: `rotate(${i * 90})` }),
+    );
   }
-  g.append(ring(20.5, 1.1), ring(12.5, 0.9), ring(6.5, 1.1));
-  g.append(s('circle', { r: 2.4, fill: 'currentColor', stroke: 'none' }));
+  g.append(ring(16, 1.2), ring(11, 0.7), ring(5.6, 1.1));
+  g.append(s('circle', { r: 2.2, fill: 'currentColor', stroke: 'none' }));
   return g;
 }
 
@@ -48,7 +45,7 @@ export class Wheel {
   readonly el: HTMLElement;
   private readonly lift: SVGGElement;
   private readonly spin: SVGGElement;
-  private readonly fingers: SVGRectElement[] = [];
+  private readonly steps: SVGRectElement[] = [];
   private readonly ground: SVGPathElement;
   private readonly glow: SVGEllipseElement;
   private turn = 0;
@@ -66,10 +63,10 @@ export class Wheel {
     this.lift.append(this.spin);
     this.ground = s('path', { class: 'wheel-ground', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.3 });
     this.glow = s('ellipse', { cx: 120, cy: GROUND + 5, rx: 60, ry: 3, class: 'wheel-shadow' });
-    const scale = s('g', { class: 'wheel-fingers' });
+    const scale = s('g', { class: 'wheel-steps' });
     for (let i = 0; i < 4; i++) {
-      const f = s('rect', { x: 226, y: GROUND - (i + 1) * FINGER + 1.5, width: 20, height: FINGER - 3, rx: 5 });
-      this.fingers.push(f);
+      const f = s('rect', { x: 226, y: GROUND - (i + 1) * STEP + 1.5, width: 20, height: STEP - 3, rx: 5 });
+      this.steps.push(f);
       scale.append(f);
     }
     this.el = h(
@@ -90,13 +87,13 @@ export class Wheel {
       'aria-label',
       p === null
         ? 'Truth wheel: no reading yet'
-        : `Truth wheel: ${this.target.toFixed(1)} of 4 fingers above the ground`,
+        : `Truth wheel: ${this.target.toFixed(1)} of 4 steps above the ground`,
     );
   }
 
   /** One heartbeat, one notch. */
   beat(): void {
-    if (!calm()) this.turn += 22.5;
+    if (!calm()) this.turn += 360 / TEETH;
   }
 
   frame(dt: number): void {
@@ -115,10 +112,10 @@ export class Wheel {
   }
 
   private draw(): void {
-    const y = GROUND - 1 - R - this.y * FINGER;
+    const y = GROUND - 1 - R - this.y * STEP;
     this.lift.setAttribute('transform', `translate(120 ${y.toFixed(2)})`);
     this.spin.style.transform = `rotate(${this.turn}deg)`;
-    this.fingers.forEach((f, i) => {
+    this.steps.forEach((f, i) => {
       f.style.opacity = String(0.16 + 0.84 * Math.min(1, Math.max(0, this.y - i)));
     });
     this.glow.style.opacity = String(0.5 - 0.1 * this.y);

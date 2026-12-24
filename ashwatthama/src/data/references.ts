@@ -74,6 +74,7 @@ export const REFERENCES: readonly Reference[] = [
   R('perezrosas2015', 'Pérez-Rosas, Abouelenien, Mihalcea, Burzo', 2015, 'Deception detection using real-life trial data', 'ACM International Conference on Multimodal Interaction', 'https://doi.org/10.1145/2818346.2820758'),
   R('rosa2026', 'Rosa, Melis, Sartori, Zangrossi', 2026, 'Detecting deception in event narratives: response latencies and error rates to unexpected questions (dataset)', 'Zenodo', 'https://doi.org/10.5281/zenodo.23689425'),
   R('rahayu2026', 'Rahayu, Fatichah, Yuniarti, Probowati, Kusnanti', 2026, 'Indonesian deception detection dataset of video-based testimonial (dataset)', 'Zenodo', 'https://doi.org/10.5281/zenodo.24387696'),
+  R('mcdrppg2025', 'Egorov, Botman, Blinov, Zubkova, Ivaschenko, Kolsanov, Savchenko', 2025, 'Gaze into the heart: a multi-view video dataset for rPPG and health biomarkers estimation', 'ACM International Conference on Multimedia', 'https://doi.org/10.1145/3746027.3758255'),
   R('grid2006', 'Cooke, Barker, Cunningham, Shao', 2006, 'An audio-visual corpus for speech perception and automatic speech recognition', 'Journal of the Acoustical Society of America', 'https://doi.org/10.5281/zenodo.3625687'),
   R('avbook2023', 'Varano, Guilleminot, Reichenbach', 2023, 'AVbook, a high-frame-rate corpus of narrative audiovisual speech for investigating multimodal speech perception', 'Journal of the Acoustical Society of America', 'https://doi.org/10.1121/10.0019460'),
   R('chi2026', 'CHI extended abstract', 2026, 'Lie to Me: investigating remote deception detection through rPPG and LLM analysis', 'CHI 2026', 'https://doi.org/10.1145/3772363.3798519'),
@@ -96,13 +97,14 @@ export const REFERENCES: readonly Reference[] = [
   R('sanchez2019', 'Sánchez-Monedero, Dencik', 2019, 'The politics of deceptive borders: “biomarkers of deceit” and the case of iBorderCtrl', 'arXiv', 'https://arxiv.org/abs/1911.09156', 'full'),
   R('nextgov2018', 'Nextgov', 2018, 'US Customs and Border Protection is using retinal scans to try to catch liars', 'News', 'https://www.nextgov.com/emerging-tech/2018/12/us-customs-and-border-protection-using-retinal-scans-try-catch-liars/153541/'),
   R('apa', 'American Psychological Association', 'n.d.', 'Do “lie detectors” work? What psychological science says about polygraphs', 'APA', 'https://www.apa.org/topics/cognitive-neuroscience/polygraph'),
+  R('eppa', 'US Department of Labor', 'n.d.', 'Fact sheet 36: Employee Polygraph Protection Act of 1988', 'Wage and Hour Division', 'https://www.dol.gov/agencies/whd/fact-sheets/36-eppa'),
+  R('ontario2000', 'Province of Ontario', 2000, 'Employment Standards Act, 2000, Part XVI: Lie detectors', 'Statute', 'https://www.ontario.ca/laws/statute/00e41'),
+  R('nsw1983', 'Parliament of New South Wales', 1983, 'Lie Detectors Act 1983 No 62', 'Statute', 'https://legislation.nsw.gov.au/view/whole/html/inforce/current/act-1983-062'),
   R('selvi2010', 'Supreme Court of India', 2010, 'Selvi and others v State of Karnataka', 'Judgment', 'https://main.sci.gov.in/pdf/aorexam/leading_cases/26.pdf'),
   R('aiact', 'European Commission', 2025, 'AI Act, Article 5 and Annex III', 'AI Act Service Desk', 'https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-5'),
   R('truthsayer', 'Everything Is Hacked', 2022, 'Truthsayer: remote lie detector and heart rate monitor', 'GitHub', 'https://github.com/everythingishacked/Truthsayer'),
   R('liarliar', 'LiarLiar.ai', 'n.d.', 'AI lie detector and heart rate monitor', 'Product site', 'https://liarliar.ai/'),
   // The name
-  R('ganguli', 'Ganguli (translator)', '1883-1896', 'The Mahabharata, Drona Parva, section 191', 'Sacred Texts', 'https://sacred-texts.com/hin/m07/m07187.htm'),
-  R('gem', 'Amar Chitra Katha', 'n.d.', 'Ashwatthama’s gem', 'Article', 'https://www.amarchitrakatha.com/mythologies/ashwatthamas-gem/'),
 ];
 
 export const reference = (id: string): Reference => {

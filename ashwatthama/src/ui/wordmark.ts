@@ -13,7 +13,7 @@ export class Wordmark {
 
   constructor(text = 'Ashwatthama') {
     this.letters = [...text].map((c) => h('span', { 'aria-hidden': 'true' }, c));
-    this.el = h('h1', { class: 'wordmark', 'aria-label': text }, ...this.letters);
+    this.el = h('h1', { class: 'wordmark', 'aria-label': text, translate: 'no' }, ...this.letters);
     this.paint(new Float32Array(this.letters.length));
   }
 

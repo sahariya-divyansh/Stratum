@@ -1,3 +1,4 @@
+import { REGIONS } from '../camera/measure-face.ts';
 import { clamp, rng } from '../engine/dsp.ts';
 import type { Channel } from '../engine/evidence.ts';
 import type { Sample } from '../engine/recorder.ts';
@@ -27,7 +28,8 @@ export interface FaceFrame {
 }
 
 const FACE_CM = 17.66;
-const GEM = 9;
+const CENTRE = 9;
+const PATCHES = Object.values(REGIONS);
 const FINE = subdivide(TRIANGLES, VERTS, 2);
 
 interface Program {
@@ -35,7 +37,7 @@ interface Program {
   u: Record<string, WebGLUniformLocation | null>;
 }
 
-/** Vertex facts that never change: how hot each part of a face runs, and how far it is from the gem. */
+/** Vertex facts that never change: how hot each part of a face runs, and how far it is from the centre. */
 function skinFacts(): Float32Array {
   const edges = new Map<string, number>();
   const link = Array.from({ length: VERTS }, () => new Set<number>());
@@ -69,7 +71,7 @@ function skinFacts(): Float32Array {
   const lips = new Set(LIPS);
   for (let i = 0; i < VERTS; i++) {
     let heat = 0.46;
-    heat += 0.4 * glow(i, GEM, 1.9);
+    heat += 0.4 * glow(i, CENTRE, 1.9);
     heat += 0.42 * (glow(i, 133, 0.8) + glow(i, 362, 0.8));
     heat += 0.16 * (glow(i, 50, 1.6) + glow(i, 280, 1.6));
     heat -= 0.34 * glow(i, 1, 1.5);
@@ -78,7 +80,7 @@ function skinFacts(): Float32Array {
     let brow = 0;
     for (const b of BROWS) brow = Math.max(brow, glow(i, b, 0.38));
     const [x, y, z] = at(i);
-    const [gx, gy, gz] = at(GEM);
+    const [gx, gy, gz] = at(CENTRE);
     out[4 * i] = heat;
     out[4 * i + 1] = brow;
     out[4 * i + 2] = Math.hypot(x - gx, y - gy, 0.7 * (z - gz)) / FACE_CM;
@@ -558,7 +560,11 @@ export class Stage {
     const s = this.stagePts;
     const rows: number[] = [];
     const [r, g, b] = rgb(INK.pulse);
-    rows.push(s[3 * GEM]!, s[3 * GEM + 1]!, s[3 * GEM + 2]!, 0.021, r, g, b, 1);
+    // One ring over the middle of each patch of skin the pulse is read from.
+    for (const patch of PATCHES) {
+      const mid = [0, 1, 2].map((d) => patch.reduce((sum, i) => sum + s[3 * i + d]!, 0) / patch.length);
+      rows.push(mid[0]!, mid[1]!, mid[2]!, 0.02, r, g, b, 1);
+    }
     const p = this.prog.mark;
     gl.useProgram(p.id);
     gl.uniform4f(p.u.uView!, (this.now.unit * 2) / this.cssW, (this.now.unit * 2) / this.cssH, this.now.x * 2 - 1, 1 - this.now.y * 2);
@@ -567,7 +573,7 @@ export class Stage {
     gl.uniform1f(p.u.uUnit!, this.now.unit * this.dpr);
     gl.uniform1f(p.u.uShow!, show);
     gl.uniform1f(p.u.uTime!, this.time);
-    gl.uniform1f(p.u.uGem!, this.trust * Math.exp(-sinceBeat / 0.24) * (0.4 + 0.6 * motion));
+    gl.uniform1f(p.u.uKick!, this.trust * Math.exp(-sinceBeat / 0.24) * (0.4 + 0.6 * motion));
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buf.marks!);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(rows), gl.DYNAMIC_DRAW);
     gl.bindVertexArray(this.vao.mark);

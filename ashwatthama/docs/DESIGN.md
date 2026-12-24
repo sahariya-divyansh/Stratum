@@ -24,8 +24,9 @@ back to the page for display and is then dropped.
 | Timing | How fast the lips move, or the microphone's loudness when it is on | `engine/speech.ts`, `engine/watcher.ts` |
 
 Each number carries a reliability from 0 to 1: the share of its variation that is real change and not
-measurement error. For the pulse this was fitted by comparing measured and true changes in simulated
-people. Below a confidence of 0.25 a change in pulse says nothing, so it counts for nothing.
+measurement error. For the pulse this was fitted by comparing measured and true changes, in simulated
+people and in real webcam video with a finger sensor. Below a confidence of 0.26 a change in pulse says
+nothing, so it counts for nothing.
 
 ## From numbers to a reading
 
@@ -63,6 +64,13 @@ The scripts are in `real/`, and each says where its data comes from.
   shown but not counted, because prepared lies come out fast.
 - **Pauses.** Lies hold more of them, but lips hide them: against the true share of silence the camera
   scored a correlation of 0.03 and the microphone 0.89. So the sign exists only when the microphone is on.
+- **The wrong rhythm.** On 40 real people the pulse tracker was worse on average than the textbook method,
+  4.6 beats a minute against 2.0. It looks at many short windows, and sometimes settled on a rhythm that
+  wasn't the heart. It now finds the usual rate from 20-second looks first, which halved the error on
+  those people. On 40 new ones it still didn't beat the textbook: 4.3 against 3.3. What does hold up is its
+  own doubt. It trusted 64% of the new readings, and 98% of those were within 5 beats.
+- **Too much trust.** At its most confident the engine used to count a pulse change at 0.92 of full
+  weight. On real and simulated people alike it only deserves about 0.75.
 - **Spread.** One honest person's delays vary by 0.63 on a log scale, not the 0.45 assumed at first.
 - **Small faces.** Below about 70 pixels wide, reading lips was no better than chance, so timing from
   lips fades out there.

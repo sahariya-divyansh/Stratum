@@ -1,7 +1,7 @@
 import { lowerBound } from './dsp.ts';
 
-/** Skin regions read for colour. `gem` is the spot between the eyebrows. */
-export const ROIS = ['gem', 'brow', 'cheekL', 'cheekR'] as const;
+/** Skin regions read for colour. `glabella` is the spot between the eyebrows. */
+export const ROIS = ['glabella', 'brow', 'cheekL', 'cheekR'] as const;
 export type Roi = (typeof ROIS)[number];
 
 /**
