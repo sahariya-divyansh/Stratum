@@ -18,7 +18,8 @@
   worker.postMessage({ type: 'init', wasm: at('/mediapipe/wasm'), model: at('/mediapipe/face_landmarker.task'), prefer: 'CPU' });
 
   let clock = 0;
-  window.extract = async (url, w, h, fps, points = []) => {
+  window.extract = async (url, w, h, fps, points = [], times) => {
+    const when = (i) => (times ? times[i] - times[0] : i / fps);
     await ready;
     const size = w * h * 4;
     const reader = (await fetch(url)).body.getReader();
@@ -30,12 +31,12 @@
     const start = (clock = Math.ceil(clock + 5));
     const send = async (pixels, i) => {
       const image = await createImageBitmap(new ImageData(pixels, w, h));
-      const t = start + i / fps;
+      const t = start + when(i);
       const got = new Promise((r) => waiting.push(r));
       worker.postMessage({ type: 'frame', image, t }, [image]);
       const { sample: s, points: p } = await got;
       clock = t;
-      out[i] = { ...s, t: i / fps, rgb: Array.from(s.rgb, (v) => +v.toFixed(3)) };
+      out[i] = { ...s, t: when(i), rgb: Array.from(s.rgb, (v) => +v.toFixed(3)) };
       // Selected face points in pixels, for working out new measures.
       if (points.length && p) out[i].points = points.map((k) => [p[3 * k] * w, p[3 * k + 1] * h, p[3 * k + 2] * w].map((v) => +v.toFixed(2)));
     };

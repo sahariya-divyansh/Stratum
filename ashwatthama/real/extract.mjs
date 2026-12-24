@@ -2,10 +2,13 @@
 //
 //   node real/extract.mjs <folder of videos> <folder for results> [browsers side by side, 4] [face points to keep, 13,14,…]
 //
+// If a file called <video>.times sits next to a video, it holds the true time of every frame in seconds,
+// one a line, and only those frames are read.
+//
 // Needs ffmpeg and Playwright. Built for the Real-life Trial dataset (Pérez-Rosas et al. 2015), which
 // you can download from the University of Michigan. It is not included here.
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { basename, join } from 'node:path';
@@ -28,13 +31,18 @@ function shape(file) {
   const s = o.streams[0];
   const [a, b] = s.avg_frame_rate.split('/').map(Number);
   const k = Math.min(1, WIDTH / s.width);
-  return { w: 2 * Math.round((s.width * k) / 2), h: 2 * Math.round((s.height * k) / 2), fps: Math.min(30, a / (b || 1)) };
+  const size = { w: 2 * Math.round((s.width * k) / 2), h: 2 * Math.round((s.height * k) / 2) };
+  if (!existsSync(`${file}.times`)) return { ...size, fps: Math.min(30, a / (b || 1)) };
+  const times = readFileSync(`${file}.times`, 'utf8').trim().split(/\s+/).map(Number);
+  return { ...size, fps: (times.length - 1) / (times.at(-1) - times[0]), times };
 }
 
 const frames = createServer((req, res) => {
-  const { file, w, h, fps } = JSON.parse(decodeURIComponent(req.url.slice(1)));
+  const { file, w, h, fps, frames } = JSON.parse(decodeURIComponent(req.url.slice(1)));
   res.setHeader('Access-Control-Allow-Origin', '*');
-  const ff = spawn('ffmpeg', ['-v', 'error', '-i', file, '-vf', `fps=${fps},scale=${w}:${h}:flags=area`, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-']);
+  const size = `scale=${w}:${h}:flags=area`;
+  const which = frames ? ['-vf', size, '-fps_mode', 'passthrough', '-frames:v', String(frames)] : ['-vf', `fps=${fps},${size}`];
+  const ff = spawn('ffmpeg', ['-v', 'error', '-i', file, ...which, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-']);
   ff.stdout.pipe(res);
 }).listen(0, '127.0.0.1');
 await new Promise((r) => frames.once('listening', r));
@@ -55,9 +63,9 @@ await Promise.all(
     await page.goto(page_);
     await page.waitForFunction('window.isReady');
     for (let file; (file = queue.shift()); ) {
-      const s = shape(file);
-      const url = `http://127.0.0.1:${frames.address().port}/${encodeURIComponent(JSON.stringify({ file, ...s }))}`;
-      const samples = await page.evaluate(([u, w, h, fps, p]) => window.extract(u, w, h, fps, p), [url, s.w, s.h, s.fps, points]);
+      const { times, ...s } = shape(file);
+      const url = `http://127.0.0.1:${frames.address().port}/${encodeURIComponent(JSON.stringify({ file, ...s, frames: times?.length }))}`;
+      const samples = await page.evaluate(([u, w, h, fps, p, t]) => window.extract(u, w, h, fps, p, t), [url, s.w, s.h, s.fps, points, times]);
       writeFileSync(join(results, `${basename(file)}.json`), JSON.stringify({ ...s, samples }));
       const seen = samples.filter((x) => x.ok).length;
       console.log(`${++done}/${videos.length} ${basename(file)}: ${samples.length} frames, face in ${Math.round((100 * seen) / samples.length)}%, ${Math.round((Date.now() - began) / 1000)} s so far`);

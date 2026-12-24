@@ -1,9 +1,10 @@
 /**
  * Compares the pulse the engine reads from real webcam video with a sensor on the finger.
  *
- *   node real/pulse.ts --pick <files.json>      lists the videos to download
- *   node real/extract.mjs <videos> <read>       reads the faces
- *   node real/pulse.ts <read> <ppg> [--save]
+ *   node real/pulse.ts --pick <files.json>        lists the videos to download
+ *   node real/pulse.ts --times <meta> <videos>    writes down when each frame was really taken
+ *   node real/extract.mjs <videos> <read>         reads the faces
+ *   node real/pulse.ts <read> <ppg> <meta> [--save]
  *
  * Data: MCD-rPPG (Egorov et al. 2025, CC BY 4.0), https://huggingface.co/datasets/kyegorov/mcd_rppg.
  * People sat in front of several cameras, once at rest and once just after exercise, with a pulse
@@ -19,10 +20,13 @@
  *     in pulse counts for nothing), the error when it does and when it doesn't, and whether the rise
  *     after exercise shows up on camera.
  *   - If the simulated "typical room" turns out kinder than these videos, it gets retuned.
+ *
+ * Added after downloading, before reading a face: the video files claim 24 frames a second, but the
+ * logged frame times show about 30, so both the camera and the finger sensor use the logged times.
  */
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { bandpass, mean, median, quantile, rng, shuffle } from '../src/engine/dsp.ts';
+import { bandpass, mean, median, quantile, resample, rng, shuffle } from '../src/engine/dsp.ts';
 import { analysePulse, pulseReliability } from '../src/engine/pulse.ts';
 import { Recorder, type Sample } from '../src/engine/recorder.ts';
 import { referenceHeartRate } from '../src/sim/reference.ts';
@@ -36,6 +40,23 @@ if (args[0] === '--pick') {
   // Person 1020 was looked at while learning the file format, so they sit this one out.
   const picked = shuffle(ids.filter((x) => x !== '1020'), rng(2026)).slice(0, 40);
   console.log(picked.flatMap((id) => [`${id}_FullHDwebcam_before`, `${id}_FullHDwebcam_after`]).join('\n'));
+  process.exit(0);
+}
+
+/** Seconds since the first frame, from lines like "12  2023-11-13 14:10:52.052865". */
+function frameTimes(file: string): number[] {
+  const at = readFileSync(file, 'utf8').trim().split(/\r?\n/).map((l) => {
+    const m = /(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d)(\.\d+)?/.exec(l)!;
+    return Date.parse(`${m[1]}T${m[2]}Z`) / 1000 + Number(m[3] ?? 0);
+  });
+  return at.map((t) => t - at[0]!);
+}
+if (args[0] === '--times') {
+  const [, meta, videos] = args as [string, string, string];
+  for (const f of readdirSync(videos).filter((x) => x.endsWith('.avi'))) {
+    const t = frameTimes(join(meta, f.replace('.avi', '.txt'))).filter((x) => x <= SECONDS + 1);
+    writeFileSync(join(videos, `${f}.times`), `${t.map((x) => x.toFixed(4)).join('\n')}\n`);
+  }
   process.exit(0);
 }
 
@@ -74,7 +95,8 @@ export function fingerRate(raw: readonly number[], fs: number): number | null {
   return Math.abs(counted - spectral) <= 4 ? spectral : null;
 }
 
-const [read, ppg] = args as [string, string];
+const [read, ppg, meta] = args as [string, string, string];
+if (![read, ppg, meta].every((d) => d && existsSync(d))) throw new Error('Needs three folders: faces read, finger sensor, frame times');
 interface Row {
   id: string;
   after: boolean;
@@ -90,8 +112,10 @@ for (const f of readdirSync(read).sort()) {
   const [id, , state] = f.split('.')[0]!.split('_') as [string, string, string];
   const { samples, fps } = JSON.parse(readFileSync(join(read, f), 'utf8')) as { samples: Sample[]; fps: number };
   // One line for every video frame: sensor value, then the time to the nearest sensor sample.
-  const finger = readFileSync(join(ppg, `${id}_FullHDwebcam_${state}.txt`), 'utf8').trim().split(/\r?\n/).map((l) => Number(l.split(/\s+/)[0]));
-  const real = fingerRate(finger.slice(0, Math.round(SECONDS * fps)), fps);
+  const name = `${id}_FullHDwebcam_${state}.txt`;
+  const finger = readFileSync(join(ppg, name), 'utf8').trim().split(/\r?\n/).map((l) => Number(l.split(/\s+/)[0]));
+  const times = frameTimes(join(meta, name)).slice(0, finger.length);
+  const real = fingerRate(Array.from(resample(times, finger.slice(0, times.length), 0, SECONDS, 30)), 30);
   if (real === null) {
     unclear++;
     continue;
