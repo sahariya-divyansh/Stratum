@@ -158,7 +158,7 @@ export function accuracy(rig: Rig, go: (r: string) => void): View {
       h(
         'p',
         { class: 'aside' },
-        `On average it does no better than the textbook method. What it adds is knowing when it is wrong: ${pct(pulse.trusted.within5)} of the readings it trusts are within 5 beats, and only those count toward a verdict. These people played no part in tuning it. They sat still in decent light, and nobody noted their skin tone, so the simulation further down is still the only check on that.`,
+        `On average it does no better than the textbook method. What it adds is knowing when it is wrong: ${pct(pulse.trusted.within5)} of the readings it trusts are within 5 beats, and the ones it doubts count for little or nothing. These people played no part in tuning it. They sat still in decent light, and nobody noted their skin tone, so the simulation further down is still the only check on that.`,
       ),
     ),
 
