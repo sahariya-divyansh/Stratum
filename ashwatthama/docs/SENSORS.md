@@ -1,7 +1,11 @@
 # Adding a sensor
 
-Two are built in: any Bluetooth heart-rate strap, and an Arduino with a GSR (skin conductance) module
-over USB. Both need Chrome or Edge.
+Three are built in:
+
+- **Microphone.** Works in every browser. It measures loudness 20 times a second to find when someone is
+  talking. No words are recognised and no sound is kept. An opened video uses its own sound track.
+- **Heart-rate strap.** Any Bluetooth one. Needs Chrome or Edge.
+- **Finger sensor.** An Arduino with a GSR (skin conductance) module over USB. Needs Chrome or Edge.
 
 ## What the engine accepts
 
@@ -9,6 +13,7 @@ over USB. Both need Chrome or Edge.
 |---|---|---|
 | `heart` | beats a minute | Replaces the camera's pulse everywhere |
 | `sweat` | microsiemens, or any steady unit | Adds skin conductance as an extra sign |
+| `voice` | decibels, at least 10 readings a second | Times answers in place of the lips, and adds pauses as an extra sign |
 
 ## Writing one
 

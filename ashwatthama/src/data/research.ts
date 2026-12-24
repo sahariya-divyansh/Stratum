@@ -16,16 +16,18 @@ export const TOPICS: readonly Topic[] = [
     title: 'What happens when someone lies',
     body: [
       'The truth usually comes to mind first. To lie, a person has to hold it back, decide what to say in its place, build that, and then act sincere, all while guessing what the listener already knows [walczyk2014]. That takes effort, so answers slow down. Across 114 studies with button-press tasks the slowdown was large [suchotzki2017].',
+      'Preparation changes everything. In a 2026 experiment 60 people described an event from their life, and 31 of them were lying. Surprise questions took the liars 2.8 times as long as simple control questions, and the honest people 2.1 times. On questions they had seen coming, the liars were the faster ones [rosa2026].',
       'Two other things go on at the same time. Some liars get nervous. And nearly all of them try to look normal, which means holding their body in check. Skin conductance reacts to simply recognising something, while a slower heart and quieter breathing track the effort of hiding it [kleinselle2016].',
       'None of this is unique to lying. Hard questions cause effort and accusations cause nerves in honest people too. Decades of work have not found a sign that appears only when someone lies, and no theory gives a good reason to expect one [suchotzki2024].',
     ],
-    so: 'It never says someone is lying. It says how far they moved from their own normal, and which way that points.',
+    so: 'It never says someone is lying. It says how far they moved from their own normal, and which way that points. Surprise questions are only ever compared with other surprise questions.',
   },
   {
     id: 'signs',
     title: 'How much each sign is worth',
     body: [
       'The largest review looked at 158 signs across 1,338 measurements. The typical effect was tiny: 0.10 on a scale where 0.8 counts as large. Only 3 of the 88 best-studied signs passed 0.40 [depaulo2003]. Liars said less, gave fewer details, had larger pupils and tenser voices, and pressed their lips together slightly more.',
+      'Saying less is the one that keeps coming back. In 2026, 196 people from six regions of Indonesia told the truth and lied about the same filmed theft. Asked the same question both ways, their lie was the shorter answer 65% of the time and held more silence 65% of the time [rahayu2026].',
       'Even those numbers may be too high. A 2019 simulation showed that small studies plus a preference for exciting results could produce the published record even if no sign worked at all [luke2019] [gelman2019].',
       'Combining signs helps. Across 144 results, the best combinations separated lies from truths about 68% of the time [hartwig2014]. People left to their own judgement manage 54%, and professionals do no better [bond2006].',
     ],
@@ -50,8 +52,9 @@ export const TOPICS: readonly Topic[] = [
       'The spot between the eyebrows beat 27 other parts of the face for this, during both movement and mental tasks [li2024].',
       'Darker skin reflects less light, so the signal is weaker and the error is larger. One comparison reports errors rising from about 5 beats a minute on light skin to 14 on dark skin with methods like this one [bondarenko2025] [dasari2021].',
       'Blinks are easy to count from the shape of the eyelids [soukupova2016]. Where someone is looking is harder: webcams miss by 1.4 to 4 degrees [webcam2023]. Pupil size, one of the better signs, can’t be read reliably with an ordinary camera in dark brown eyes.',
+      'Lips show when someone starts and stops talking to within about a fifth of a second. They don’t show pauses. Mouths keep moving while the voice is silent, so the camera caught 31% of the longer pauses in real narration, and a microphone caught 92% [grid2006] [avbook2023].',
     ],
-    so: 'It scores its own confidence in the pulse and ignores it when the light is poor. A heart-rate strap can take over, which removes the skin-tone problem.',
+    so: 'It scores its own confidence in the pulse and ignores it when the light is poor. A heart-rate strap can take over, which removes the skin-tone problem. The microphone is optional, and only its loudness is used.',
   },
   {
     id: 'machines',

@@ -21,7 +21,7 @@ back to the page for display and is then dropped.
 | Breath | Sub-pixel vertical motion of the chest, or the slight bob of the head | `engine/breath.ts` |
 | Blinks | Eye openness against the person's own open level | `engine/eyes.ts` |
 | Face | Lip pressing and brow level, with the effect of head turns removed | `engine/features.ts` |
-| Timing | When the lips start and stop moving | `engine/speech.ts`, `engine/watcher.ts` |
+| Timing | How fast the lips move, or the microphone's loudness when it is on | `engine/speech.ts`, `engine/watcher.ts` |
 
 Each number carries a reliability from 0 to 1: the share of its variation that is real change and not
 measurement error. For the pulse this was fitted by comparing measured and true changes in simulated
@@ -32,6 +32,7 @@ people. Below a confidence of 0.25 a change in pulse says nothing, so it counts 
 `src/engine/fusion.ts` adds up log-likelihood ratios.
 
 1. The person's answers that are known to be true give a normal value and spread for every sign.
+   Two of the first five should be surprise questions, because their delay is a sign of its own.
 2. Each real answer becomes a shift from that normal, in units of the person's own spread.
 3. A sign's weight depends on its published strength, how much people differ, how much honest people
    react to touchy questions, and how reliable the reading was.
@@ -44,6 +45,30 @@ then repeats the scoring with shuffled labels to see how often luck does as well
 
 `src/engine/hidden.ts` is the hidden-word test. It compares words only within the same round, and its
 false alarm rate comes from reshuffling the order, not from a theory about liars.
+
+## What real recordings changed
+
+Everything here first ran on simulated people. Real ones then showed what the simulation had wrong.
+The scripts are in `real/`, and each says where its data comes from.
+
+- **Hearing people talk.** The first speech finder measured how much the gap between the lips varied.
+  On synthetic faces it was nearly perfect. On 17 real speakers it noticed 74% of their sentences. Real
+  lips move about a third as much as the simulated ones did, and a mouth that slowly falls open varies a
+  lot without saying anything. It now measures speed, and noticed all of them.
+- **Long pauses.** The watcher ended an answer after 1.4 seconds of silence. In real testimony 71% of
+  answers hold a longer pause than that, so speech that starts again within four seconds now belongs to
+  the same answer.
+- **Surprise questions.** They slow honest people down too. Compared with easy questions, the delay sign
+  leaned deceptive for 93% of honest people. They now have a sign of their own, and an ordinary delay is
+  shown but not counted, because prepared lies come out fast.
+- **Pauses.** Lies hold more of them, but lips hide them: against the true share of silence the camera
+  scored a correlation of 0.03 and the microphone 0.89. So the sign exists only when the microphone is on.
+- **Spread.** One honest person's delays vary by 0.63 on a log scale, not the 0.45 assumed at first.
+- **Small faces.** Below about 70 pixels wide, reading lips was no better than chance, so timing from
+  lips fades out there.
+
+The simulated people were then rebuilt to match: smaller lip movement, lips that lead and trail the
+voice, mouths that keep moving through pauses, slower answers to surprises, and noisier timing.
 
 ## Things that were tried and dropped
 

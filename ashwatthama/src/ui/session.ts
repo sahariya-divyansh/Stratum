@@ -215,13 +215,13 @@ export function session(rig: Rig, go: (route: string) => void): View {
         h('p', {}, intro[mode]),
         mode !== 'hidden' &&
           microphone.supported() &&
-          h('label', { class: 'agree', for: 'listen' }, listen, h('span', {}, 'Listen too. Sound times answers far better than lips do, and only loudness is measured')),
+          h('label', { class: 'agree', for: 'listen' }, listen, h('span', {}, 'Time answers by sound as well. It is far more exact, and only loudness is measured')),
         mode === 'interview' &&
           h('label', { class: 'agree', for: 'agree' }, agree, h('span', {}, 'They know this is running and agreed to it')),
         status,
         buttons,
         pickFile,
-        h('p', { class: 'note' }, 'Frames are measured on this device and thrown away. Nothing is recorded or uploaded.'),
+        h('p', { class: 'note' }, 'Everything is measured on this device and thrown away. Nothing is recorded or uploaded.'),
       ),
     );
   }

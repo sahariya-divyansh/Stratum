@@ -22,8 +22,9 @@ says so when it can't tell. It runs entirely in the browser: no server, no accou
   next question, and explains every reading.
 
 It reads pulse from tiny colour changes in the skin, breathing from the chest, blinks, lips and brow,
-head movement, and how long answers take. A Bluetooth heart-rate strap or a home-made finger sensor can
-be added, and new sensors take one small file.
+head movement, and how long answers take. Three sensors can be added: the device's own microphone, which
+times answers far better than lips do, a Bluetooth heart-rate strap, and a home-made finger sensor. A new
+one takes one small file.
 
 ![Camera check, hidden-word test and its result on a phone](docs/images/phone.jpg)
 
@@ -92,10 +93,11 @@ npm test                      # unit tests
 npm run build                 # production build in dist/
 npm run e2e                   # drives the build in a real browser (needs Playwright)
 npm run e2e:truth             # scores the camera path against a synthetic face
-npm run simulate              # every accuracy experiment, 10 to 15 minutes on 4 cores
+npm run simulate              # every accuracy experiment, about 20 minutes on 4 cores
 npm run simulate -- --quick   # a tenth of it
 npm run docs                  # rewrites RESEARCH.md and the numbers above
-node real/extract.mjs …       # measures your own folder of videos; real/score.ts scores them
+node real/extract.mjs …       # reads faces from a folder of real videos
+node real/score.ts …          # and the checks on real people: score.ts, timing.ts, speech.ts
 ```
 
 ## Read more

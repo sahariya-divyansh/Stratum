@@ -68,10 +68,15 @@ export interface View {
   cy: number;
 }
 
+/** One face height in the units of REST, so a lip gap in face heights is drawn at its true size. */
+export const LIFE_SIZE = 17.6;
+/** Real lips barely part when we talk. On the stage they open wider, so you can see them move. */
+const STAGE_MOUTH = 2.5 * LIFE_SIZE;
+
 /** Writes 478 points (x, y, z in fractions of the frame, y down) into `out`. */
-export function pose(s: Sample, out: Float32Array, view: View = { w: 640, h: 480, cx: 0.5, cy: 0.47 }): void {
+export function pose(s: Sample, out: Float32Array, view: View = { w: 640, h: 480, cx: 0.5, cy: 0.47 }, mouth = STAGE_MOUTH): void {
   const shut = Math.min(1, Math.max(0, (s.shut - 0.08) / 0.85));
-  const gap = s.lip * 44;
+  const gap = s.lip * mouth;
   const yaw = (s.yaw * Math.PI) / 180;
   const pitch = (s.pitch * Math.PI) / 180;
   const roll = (s.roll * Math.PI) / 180;

@@ -468,6 +468,7 @@ a {
   cursor: pointer;
 }
 .agree input {
+  flex: none;
   width: 22px;
   height: 22px;
   accent-color: var(--mint);
@@ -935,6 +936,9 @@ a {
   }
   .side {
     order: 4;
+  }
+  .gauge::before {
+    right: -16px;
   }
   .gauge .wheel {
     width: 118px;

@@ -52,8 +52,10 @@ export function askOne(s: Stage, o: AskOptions, norms: Norms, feeds: Feeds = {})
   let frames = 0;
   while (w.phase !== 'done') {
     tick(s, feeds);
-    if (++frames % 8 === 0) w.update(s.rec);
-    if (s.who.t - w.ask > 40 && w.phase !== 'settling' && w.phase !== 'done') w.close(s.who.t);
+    if (++frames % 8 !== 0) continue;
+    const phase = w.update(s.rec);
+    // Nobody waits for ever: in the app, a tap ends an answer that was never noticed.
+    if (s.who.t - w.ask > 40 && (phase === 'waiting' || phase === 'speaking')) w.close(s.who.t);
   }
   wait(s, 1.5 + 1.5 * s.r(), feeds);
   // The listener's rating of how much detail they heard, for the optional cue.

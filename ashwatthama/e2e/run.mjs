@@ -114,6 +114,58 @@ const checks = {
     await page.waitForSelector('.log li', { timeout: 30000 });
     return { page, problems, note: await page.textContent('.log li') };
   },
+  async 'microphone finds a face and times the answer'() {
+    const { page, problems } = await open('?cpu#/start', DESK, async (p) => {
+      await p.addInitScript({ path: `${out}fake-camera.js` });
+      await p.addInitScript(() => {
+        // A buzzer that sounds exactly when the pretend person's voice is on.
+        const voice = () => {
+          const ctx = new AudioContext();
+          const buzz = new OscillatorNode(ctx, { type: 'sawtooth', frequency: 180 });
+          const loud = new GainNode(ctx, { gain: 0.0005 });
+          const line = ctx.createMediaStreamDestination();
+          buzz.connect(loud).connect(line);
+          buzz.start();
+          setInterval(() => {
+            const { t, plan } = window.fake.who;
+            const on = plan?.talk.some((s) => t >= s.a && t < s.b);
+            loud.gain.setTargetAtTime(on ? 0.2 : 0.0005, ctx.currentTime, 0.004);
+          }, 10);
+          return line.stream;
+        };
+        navigator.mediaDevices.getUserMedia = async (c) => {
+          if (c.audio) return voice();
+          window.fake = window.fakeCamera(5);
+          return window.fake.stream;
+        };
+        const real = URL.createObjectURL;
+        URL.createObjectURL = (b) => (b.type === 'application/json' ? ((window.saved = b), 'blob:none') : real.call(URL, b));
+      });
+    });
+    await page.click('.choice:nth-child(3)');
+    await page.click('#agree');
+    await page.click('#listen');
+    await page.click('text=Use the front camera');
+    await page.waitForSelector('.checks li:nth-child(1).ok', { timeout: 40000 });
+    await page.evaluate(() => window.fake.who.ask({ lie: false, touchy: 0 }));
+    await page.waitForSelector('.checks li:nth-child(5).ok:text("Voice heard")', { timeout: 15000 });
+    await page.waitForTimeout(8000);
+    await page.click('.button:text-is("Begin"):not([disabled])');
+    await page.click('.ask .button.big');
+    const plan = await page.evaluate(() => {
+      const { ask, talk, start, end } = window.fake.who.ask({ lie: false, touchy: 0 });
+      return { delay: start - ask, long: end - start, quiet: 1 - talk.reduce((a, s) => a + s.b - s.a, 0) / (end - start) };
+    });
+    await page.waitForSelector('.log li', { timeout: 40000 });
+    await page.click('button:text-is("Finish")');
+    await page.click('text=Save the numbers');
+    const [a] = JSON.parse(await page.evaluate(() => window.saved.text())).answers;
+    const got = { delay: a.moment.start - a.moment.ask, long: a.moment.end - a.moment.start, quiet: a.features.pauses?.x };
+    const note = ['delay', 'long', 'quiet'].map((k) => `${k} ${got[k]?.toFixed(2)}, really ${plan[k].toFixed(2)}`).join('; ');
+    assert(Math.abs(got.long - plan.long) < 0.35 && Math.abs(got.delay - plan.delay) < 0.5, note);
+    assert(got.quiet !== undefined && Math.abs(got.quiet - plan.quiet) < 0.15, note);
+    return { page, problems, note };
+  },
   async 'camera refusal is explained'() {
     const { page, problems } = await open('#/start', PHONE, (p) =>
       p.addInitScript(() => {
@@ -149,10 +201,14 @@ const checks = {
     await page.click('#agree');
     await page.click('text=Use a simulated person');
     await page.click('.button:text-is("Begin"):not([disabled])', { timeout: 20000 });
-    for (let i = 1; i <= 5; i++) {
+    for (let i = 1; i <= 7; i++) {
+      // Two of the five opening questions and the second real one are surprises.
+      assert((await page.isChecked('#sudden')) === [3, 5, 7].includes(i), `question ${i} is marked wrongly`);
       await page.click('.ask .button.big:text("I’ve asked it")', { timeout: 30000 });
       await page.waitForSelector(`.log li:nth-child(${i})`, { timeout: 40000 });
     }
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    assert(wide <= 0, `the interview is ${wide}px too wide for a phone`);
     await page.click('button:text-is("Finish")');
     await page.waitForSelector('.result .log-full li');
     return { page, problems, note: await page.textContent('.result h2') };

@@ -1,5 +1,7 @@
 import data from '../data/results.json' with { type: 'json' };
 import real from '../data/real.json' with { type: 'json' };
+import speech from '../data/speech.json' with { type: 'json' };
+import timing from '../data/timing.json' with { type: 'json' };
 import type { Results, Share, TopicSummary } from '../sim/summary.ts';
 import { dots, honesty, type DotRow } from './charts.ts';
 import { h, pct } from './dom.ts';
@@ -16,6 +18,9 @@ const speaks = (t: TopicSummary | undefined): string =>
 const [plain, fresh, leaky] = real.results.map(
   (r): Share => ({ p: r.accuracy, lo: r.accuracyRange[0]!, hi: r.accuracyRange[1]!, n: real.clips }),
 ) as [Share, Share, Share];
+
+/** Experiments where people were told to lie: value, then its 95% range. */
+const signShare = ([p, lo, hi]: readonly number[], n: number): Share => ({ p: p!, lo: lo!, hi: hi!, n });
 
 const COIN = [
   { at: 0.5, name: 'Coin flip' },
@@ -70,7 +75,61 @@ export function accuracy(rig: Rig, go: (r: string) => void): View {
       h(
         'p',
         { class: 'aside' },
-        `This was harder than using the app. There were no known-true answers to compare with, television video hid the pulse in all but ${real.pulse} clips, and a verdict isn’t always the truth. But it is the only test on real lies so far, and it found nothing.`,
+        `This was harder than using the app. There were no known-true answers to compare with, television video hid the pulse in all but ${real.pulse} clips, and a verdict isn’t always the truth. But it is the only test so far of the whole camera on real lies, and it found nothing. Repeating it after the fixes described below changed nothing either: ${pct(real.again.accuracy)}, with a range from ${pct(real.again.accuracyRange[0]!)} to ${pct(real.again.accuracyRange[1]!)}.`,
+      ),
+    ),
+
+    h('section', {},
+      h('h2', {}, 'What did hold up'),
+      h(
+        'p',
+        {},
+        `Two teams published experiments in 2026 where people were told to lie or to be honest, ${timing.delay.people} people in one and ${timing.length.people} in the other. They timed the answers themselves, so this tests the signs and not the app. At 50% a sign is useless. Below that, it points the wrong way.`,
+      ),
+      dots(
+        [
+          { name: 'Slower on surprise questions', value: signShare(timing.delay.surprise, timing.delay.people), lead: true },
+          { name: 'Slower on questions they expected', value: signShare(timing.delay.expected, timing.delay.people) },
+          { name: 'Shorter answer to the same question', value: signShare(timing.length.sameQuestion.shorter, timing.length.people), lead: true },
+          { name: 'More silence inside the answer', value: signShare(timing.length.sameQuestion.morePauses, timing.length.people), lead: true },
+        ],
+        { min: 0.2, max: 1, marks: COIN.slice(0, 1), label: 'How often lying showed more of each sign than honesty did', of: 'people' },
+      ),
+      h(
+        'p',
+        { class: 'aside' },
+        `The second row is a warning. Liars who saw the question coming answered faster than honest people. And surprise questions slowed honest people to ${timing.delay.honestSlowdown.toFixed(1)} times their usual delay, so on that sign the first version of this app would have leaned toward a lie for ${pct(timing.delay.leansDeceptive.honest)} of them. It now compares surprise questions only with other surprise questions.`,
+      ),
+    ),
+
+    h('section', {},
+      h('h2', {}, 'Can it tell when someone is talking?'),
+      h(
+        'p',
+        {},
+        `Those signs all need good timing. So it watched ${speech.people} people read sentences aloud, with the timing of every word already known. It found their face in every frame. This is how it did on the ${speech.tested} people it wasn’t tuned on.`,
+      ),
+      h(
+        'table',
+        { class: 'plain' },
+        h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, 'Watching lips'), h('th', {}, 'With the microphone'))),
+        h(
+          'tbody',
+          {},
+          ...(
+            [
+              ['Sentences noticed', (r) => pct(r.noticed)],
+              ['Start of speech, off by', (r) => `${r.start.toFixed(2)} s`],
+              ['End of speech, off by', (r) => `${r.end.toFixed(2)} s`],
+              ['Longer pauses noticed', (r) => pct(r.pausesSeen)],
+            ] as [string, (r: typeof speech.lips) => string][]
+          ).map(([name, f]) => h('tr', {}, h('th', {}, name), h('td', {}, f(speech.lips)), h('td', {}, f(speech.ear)))),
+        ),
+      ),
+      h(
+        'p',
+        { class: 'aside' },
+        'The first version noticed only 74% of these sentences, and this test is how that came to light. The last row comes from two other people narrating a story. Mouths keep moving while the voice is silent, so the camera misses most pauses, and that sign needs the microphone.',
       ),
     ),
 
@@ -86,7 +145,8 @@ export function accuracy(rig: Rig, go: (r: string) => void): View {
           ...row('Good light, sitting still', T['interview.good']?.accuracy, { more: speaks(T['interview.good']) }),
           ...row('Dim room, handheld phone', T['interview.poor']?.accuracy, { more: speaks(T['interview.poor']) }),
           ...row('Eight known, eight real', T['interview.long']?.accuracy, { more: speaks(T['interview.long']) }),
-          ...row('With a finger sensor and detail rating', T['interview.sensors']?.accuracy, { more: speaks(T['interview.sensors']) }),
+          ...row('With the microphone on', T['interview.voice']?.accuracy, { more: speaks(T['interview.voice']) }),
+          ...row('With microphone, finger sensor and detail rating', T['interview.sensors']?.accuracy, { more: speaks(T['interview.sensors']) }),
           ...row('After 12 practice questions', results.practice['practice.12']?.after.accuracy, { more: speaks(results.practice['practice.12']?.after) }),
           ...row('After 24 practice questions', taught.after.accuracy, { lead: true, more: speaks(taught.after) }),
         ],

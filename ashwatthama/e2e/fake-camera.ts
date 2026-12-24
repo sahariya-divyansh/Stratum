@@ -1,6 +1,6 @@
 import { rng } from '../src/engine/dsp.ts';
 import { ROOMS, SimPerson, drawTraits, type Room, type Traits } from '../src/sim/person.ts';
-import { BROWS, LIPS, POINTS_OUT, REST, TRIANGLES, VERTS, pose } from '../src/stage/puppet.ts';
+import { BROWS, LIFE_SIZE, LIPS, POINTS_OUT, REST, TRIANGLES, VERTS, pose } from '../src/stage/puppet.ts';
 
 /**
  * A stand-in webcam. Draws a plain but realistic face on a canvas, moved by a simulated person whose
@@ -83,7 +83,7 @@ export function fakeCamera(seed = 3, room: Partial<Room> = {}, change?: (t: Trai
     while (who.t < now) s = who.step();
     if (!s) return;
     out.log.push({ t: who.t + out.offset, hr: who.truth.hr, breath: who.truth.breath, speaking: who.truth.speaking, yaw: s.yaw });
-    pose(s, pts, { w: W, h: H, cx: 0.5, cy: 0.42 });
+    pose(s, pts, { w: W, h: H, cx: 0.5, cy: 0.42 }, LIFE_SIZE);
     const v: number[] = [];
     const push = (x: number, y: number, z: number, n: readonly number[], c: readonly number[], lit = 1): void => {
       v.push(x, y, z, n[0]!, n[1]!, n[2]!, c[0]!, c[1]!, c[2]!, lit);

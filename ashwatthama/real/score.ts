@@ -13,6 +13,9 @@
  *      both sides. This is how many published results were obtained, and it is here to show the gap.
  *   4. Within one speaker or case: does the textbook score rank a person's lies above their truths?
  * Ranges come from resampling whole speakers, because clips of one person are not independent.
+ *
+ * The saved result is the first run, with the engine as it was in commit 851b8cd. `--again` keeps it and
+ * adds the textbook score of the current engine next to it.
  */
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -186,9 +189,13 @@ for (const g of both) {
 console.log(`Within one speaker or case: lie ranked above truth in ${wins} of ${pairs} pairs, ${both.length} speakers or cases`);
 console.log('Each sign alone, as the chance a lie scores higher than a truth:');
 MEASURES.forEach((m, k) => console.log(`  ${cue(m).name.padEnd(32)} ${auc(clips.map((c) => c.x[k]!), labels).toFixed(2)}   textbook says ${cue(m).d > 0 ? 'higher' : cue(m).d < 0 ? 'lower' : 'no difference'}`));
+const file = new URL('../src/data/real.json', import.meta.url);
+if (process.argv.includes('--again')) {
+  writeFileSync(file, `${JSON.stringify({ ...(JSON.parse(readFileSync(file, 'utf8')) as object), again: results[0] }, null, 1)}\n`);
+}
 if (process.argv.includes('--save')) {
   writeFileSync(
-    new URL('../src/data/real.json', import.meta.url),
+    file,
     `${JSON.stringify({ clips: clips.length, speakers: ids.length, pulse: clips.filter((c) => c.pulse > 0.25).length, results, within: { wins, pairs, groups: both.length } }, null, 1)}\n`,
   );
 }
