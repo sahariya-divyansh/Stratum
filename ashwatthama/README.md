@@ -42,28 +42,49 @@ one takes one small file.
 | Learned, same people in training and testing (not a fair test) | 69% (52 to 80) |
 
 It was a harder test than using the app: no known-true answers to compare with, a pulse in only 3 clips,
-and verdicts that are not always the truth. It is still the only test on real lies so far.
+and verdicts that are not always the truth. It is still the only test of the whole camera on real lies.
 
-**On simulated people, better than that.** Measured on 15,500 simulated people. Ranges are 95% confidence.
+**Timing is what held up.** Two teams published experiments in 2026 where people were told to lie or to be
+honest: [60 people](https://doi.org/10.5281/zenodo.23689425) and [196 people](https://doi.org/10.5281/zenodo.24387696). They timed the answers, so this
+tests the signs and not the app.
+
+| When people lied | How often (50% is useless) |
+|---|---|
+| Slower than honest people on surprise questions | 67% (53 to 80) |
+| Slower than honest people on questions they expected | 35% (21 to 49) |
+| Shorter answer than their own truth, same question | 65% (61 to 69) |
+| More silence than their own truth, same question | 65% (61 to 69) |
+
+**It can tell when real people talk.** Checked on 33 people reading sentences with every word timed
+([GRID](https://doi.org/10.5281/zenodo.3625687)) and on longer narration ([AVbook](https://doi.org/10.1121/10.0019460)).
+
+| On people it was not tuned on | Watching lips | With the microphone |
+|---|---|---|
+| Sentences noticed | 100% | 100% |
+| Start of speech, off by | 0.21 s | 0.08 s |
+| Longer pauses noticed | 31% | 92% |
+
+**On simulated people, better than that.** Measured on 16,300 simulated people. Ranges are 95% confidence.
 
 | Interview, 5 known answers and 4 real ones | Right side of a coin flip | Gives a verdict | Right when it does | Honest people flagged |
 |---|---|---|---|---|
-| Typical room | 64% (62 to 67) | 19% | 77% | 2% |
-| Good light, sitting still | 64% (59 to 68) | 20% | 79% | 3% |
-| Dim room, handheld phone | 64% (60 to 69) | 11% | 81% | 2% |
-| After 24 practice questions with the same person | 77% (74 to 80) | 44% | 86% | 7% |
-| With a finger sensor and detail rating | 76% (72 to 79) | 46% | 84% | 5% |
-| Lying leaves no trace (control) | 52% (48 to 55) | 15% | 48% | 3% |
-| The published effect sizes are wrong | 61% (57 to 64) | 17% | 67% | 2% |
-| Someone cheating the known questions | 64% (60 to 68) | 19% | 75% | 3% |
+| Typical room | 63% (61 to 66) | 17% | 75% | 3% |
+| Good light, sitting still | 64% (59 to 68) | 21% | 80% | 1% |
+| Dim room, handheld phone | 64% (60 to 69) | 9% | 91% | 0% |
+| After 24 practice questions with the same person | 73% (69 to 76) | 43% | 87% | 4% |
+| With the microphone on | 66% (63 to 70) | 23% | 78% | 3% |
+| With microphone, finger sensor and detail rating | 74% (70 to 77) | 50% | 84% | 6% |
+| Lying leaves no trace (control) | 49% (45 to 52) | 17% | 45% | 4% |
+| The published effect sizes are wrong | 60% (57 to 64) | 13% | 65% | 2% |
+| Someone cheating the known questions | 63% (59 to 67) | 20% | 68% | 5% |
 
 | Hidden word, one of six (guessing gets 17%) | Finds it |
 |---|---|
-| 3 rounds, 3½ minutes | 49% (47 to 52) |
-| 5 rounds, 5½ minutes | 54% (52 to 56) |
-| 5 rounds with a finger sensor | 72% (66 to 77) |
+| 3 rounds, 3½ minutes | 46% (43 to 48) |
+| 5 rounds, 5½ minutes | 56% (53 to 58) |
+| 5 rounds with a finger sensor | 70% (65 to 75) |
 
-With no word in mind at all, it called a standout 4% of the time. The design target is 5%.
+With no word in mind at all, it called a standout 5% of the time. The design target is 5%.
 <!-- /results -->
 
 The simulated numbers show that the software does what it should in a world built from published research,
@@ -72,9 +93,9 @@ The practice test on your own face is the check that matters to you, and it says
 done as well.
 
 The camera path is tested separately. A synthetic face with a known pulse and known blinks is drawn as
-video and fed through Google's face model in a real browser. Over two 45-second runs, average pulse error
-was 0.5 beats a minute, breathing was within 0.2 breaths a minute, and all 39 blinks were found. That is
-a clean, steady face, so expect real cameras to do worse.
+video and fed through Google's face model in a real browser. Over two runs of about a minute, average pulse
+error was 0.4 beats a minute, breathing was within 0.9 breaths a minute, and 36 of 38 blinks were found.
+That is a clean, steady face, so expect real cameras to do worse.
 
 ## Run it
 

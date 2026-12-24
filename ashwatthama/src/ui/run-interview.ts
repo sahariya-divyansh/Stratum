@@ -179,7 +179,8 @@ export async function runInterview(s: Sitting, readouts: Readouts | null): Promi
         main.disabled = true;
         rate.hidden = false;
       }
-      if (w.phase === 'waiting' && w.since > 25) close();
+      // Nothing was noticed, and either a long time has passed or the video is over.
+      if (w.phase === 'waiting' && (w.since > 25 || (w.lost && film?.ended))) close();
     }
     main.removeEventListener('click', close);
     film?.pause();

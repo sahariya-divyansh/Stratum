@@ -93,7 +93,12 @@ describe('a whole sitting', () => {
     host.closeAnswer();
     for (let i = 0; i < 150; i++) host.push(who.step());
     expect(host.watch()!.phase).toBe('done');
-    expect(host.finishAnswer().moment.end).toBeGreaterThan(20);
+    const { moment, features } = host.finishAnswer();
+    expect(moment.end).toBeGreaterThan(20);
+    // Nobody was seen talking, so there is no timing to use as evidence.
+    expect(features.delay).toBeUndefined();
+    expect(features.length).toBeUndefined();
+    expect(features.blinkDuring).toBeDefined();
   });
   it('ignores frames without a face and frames out of order', () => {
     const rec = new Recorder();

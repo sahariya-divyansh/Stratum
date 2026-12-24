@@ -31,7 +31,7 @@ export interface FakeCamera {
   log: { t: number; hr: number; breath: number; speaking: boolean; yaw: number }[];
 }
 
-export function fakeCamera(seed = 3, room: Partial<Room> = {}, change?: (t: Traits) => void): FakeCamera {
+export function fakeCamera(seed = 3, room: Partial<Room> = {}, change?: (t: Traits) => void, mouth = LIFE_SIZE): FakeCamera {
   const W = 640;
   const H = 480;
   const canvas = document.createElement('canvas');
@@ -83,7 +83,7 @@ export function fakeCamera(seed = 3, room: Partial<Room> = {}, change?: (t: Trai
     while (who.t < now) s = who.step();
     if (!s) return;
     out.log.push({ t: who.t + out.offset, hr: who.truth.hr, breath: who.truth.breath, speaking: who.truth.speaking, yaw: s.yaw });
-    pose(s, pts, { w: W, h: H, cx: 0.5, cy: 0.42 }, LIFE_SIZE);
+    pose(s, pts, { w: W, h: H, cx: 0.5, cy: 0.42 }, mouth);
     const v: number[] = [];
     const push = (x: number, y: number, z: number, n: readonly number[], c: readonly number[], lit = 1): void => {
       v.push(x, y, z, n[0]!, n[1]!, n[2]!, c[0]!, c[1]!, c[2]!, lit);

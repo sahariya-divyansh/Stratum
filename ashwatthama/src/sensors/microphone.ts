@@ -3,23 +3,24 @@ import type { SensorAdapter } from './types.ts';
 
 /**
  * Measures how loud a sound is, 20 times a second, in decibels. Words are never recognised and the
- * sound is never kept: each reading overwrites the one before.
+ * sound is never kept. The measuring happens in public/loudness.js.
  */
-function meter(ctx: AudioContext, input: AudioNode, emit: (db: number, at: number) => void): () => void {
+async function meter(ctx: AudioContext, input: AudioNode, emit: (db: number, at: number) => void): Promise<() => void> {
+  await ctx.audioWorklet.addModule(new URL(`${import.meta.env.BASE_URL}loudness.js`, document.baseURI));
   // Rumble from desks and fans sits below the voice.
   const cut = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 100 });
-  const ear = new AnalyserNode(ctx, { fftSize: 2048 });
+  const ear = new AudioWorkletNode(ctx, 'loudness', { numberOfOutputs: 0, channelCount: 1, channelCountMode: 'explicit' });
+  // Readings carry the audio clock. A message can arrive late but never early, so the smallest gap
+  // seen between the two clocks is the true one. It creeps up slowly in case the clocks drift.
+  let gap = Infinity;
+  ctx.onstatechange = () => (gap = Infinity);
+  ear.port.onmessage = ({ data }: MessageEvent<{ db: number; t: number }>) => {
+    gap = Math.min(gap + 1e-5, performance.now() / 1000 - data.t);
+    emit(data.db, data.t + gap);
+  };
   input.connect(cut).connect(ear);
-  const wave = new Float32Array(ear.fftSize);
-  const half = ear.fftSize / ctx.sampleRate / 2;
-  const timer = setInterval(() => {
-    ear.getFloatTimeDomainData(wave);
-    let e = 0;
-    for (const v of wave) e += v * v;
-    emit(Math.max(-90, 10 * Math.log10(e / wave.length + 1e-12)), performance.now() / 1000 - half);
-  }, 50);
   return () => {
-    clearInterval(timer);
+    ear.port.onmessage = null;
     cut.disconnect();
   };
 }
@@ -33,7 +34,7 @@ export const microphone: SensorAdapter = {
   unit: 'decibels',
   about: 'Already in your device. It times answers far better than watching lips, and only sound can show pauses inside an answer. It measures loudness, never words.',
   needs: 'Needs a microphone and a secure page.',
-  supported: () => !!globalThis.navigator?.mediaDevices?.getUserMedia && 'AudioContext' in globalThis,
+  supported: () => !!globalThis.navigator?.mediaDevices?.getUserMedia && 'AudioWorkletNode' in globalThis,
   async connect(emit, lost) {
     // Browsers normally even out loudness and mute quiet moments, which would hide the pauses.
     const stream = await navigator.mediaDevices.getUserMedia({
@@ -41,7 +42,7 @@ export const microphone: SensorAdapter = {
     });
     const ctx = new AudioContext();
     await ctx.resume();
-    const stop = meter(ctx, ctx.createMediaStreamSource(stream), emit);
+    const stop = await meter(ctx, ctx.createMediaStreamSource(stream), emit);
     stream.getAudioTracks()[0]!.addEventListener('ended', lost);
     close = () => {
       stop();
@@ -62,12 +63,11 @@ export function hearVideo(video: HTMLVideoElement, engine: EngineClient): () => 
   // Taking the sound silences the video, so pass it on to the speakers.
   sound.connect(ctx.destination);
   void ctx.resume();
-  const stop = meter(ctx, sound, (db, at) => {
+  // Without the meter the video still plays, and its answers are timed from the lips.
+  void meter(ctx, sound, (db, at) => {
     if (!video.paused) engine.extra('voice', at, db);
-  });
+  }).catch(() => undefined);
   return () => {
-    if (ctx.state === 'closed') return;
-    stop();
-    void ctx.close();
+    if (ctx.state !== 'closed') void ctx.close();
   };
 }

@@ -86,7 +86,9 @@ const checks = {
     await page.click('.choice:nth-child(3)');
     await page.click('#agree');
     await page.evaluate(async () => {
-      const cam = window.fakeCamera(9);
+      // This checks the way through a recording. Compression wipes out life-size lips on a drawn face, so
+      // this one speaks clearly; real/speech.ts covers real lips.
+      const cam = window.fakeCamera(9, {}, undefined, 44);
       const rec = new MediaRecorder(cam.stream, { mimeType: 'video/webm', videoBitsPerSecond: 4e6 });
       const parts = [];
       rec.ondataavailable = (e) => parts.push(e.data);
@@ -139,7 +141,10 @@ const checks = {
           return window.fake.stream;
         };
         const real = URL.createObjectURL;
-        URL.createObjectURL = (b) => (b.type === 'application/json' ? ((window.saved = b), 'blob:none') : real.call(URL, b));
+        URL.createObjectURL = (b) => {
+          if (b.type === 'application/json') window.saved = b;
+          return real.call(URL, b);
+        };
       });
     });
     await page.click('.choice:nth-child(3)');
@@ -152,18 +157,18 @@ const checks = {
     await page.waitForTimeout(8000);
     await page.click('.button:text-is("Begin"):not([disabled])');
     await page.click('.ask .button.big');
+    // Everything below is on the page's own clock, so slow test steps don't count as slow answers.
     const plan = await page.evaluate(() => {
-      const { ask, talk, start, end } = window.fake.who.ask({ lie: false, touchy: 0 });
-      return { delay: start - ask, long: end - start, quiet: 1 - talk.reduce((a, s) => a + s.b - s.a, 0) / (end - start) };
+      const { talk, start, end } = window.fake.who.ask({ lie: false, touchy: 0 });
+      return { start: start + window.fake.offset, end: end + window.fake.offset, quiet: 1 - talk.reduce((a, s) => a + s.b - s.a, 0) / (end - start) };
     });
     await page.waitForSelector('.log li', { timeout: 40000 });
     await page.click('button:text-is("Finish")');
     await page.click('text=Save the numbers');
     const [a] = JSON.parse(await page.evaluate(() => window.saved.text())).answers;
-    const got = { delay: a.moment.start - a.moment.ask, long: a.moment.end - a.moment.start, quiet: a.features.pauses?.x };
-    const note = ['delay', 'long', 'quiet'].map((k) => `${k} ${got[k]?.toFixed(2)}, really ${plan[k].toFixed(2)}`).join('; ');
-    assert(Math.abs(got.long - plan.long) < 0.35 && Math.abs(got.delay - plan.delay) < 0.5, note);
-    assert(got.quiet !== undefined && Math.abs(got.quiet - plan.quiet) < 0.15, note);
+    const off = { start: a.moment.start - plan.start, end: a.moment.end - plan.end, quiet: (a.features.pauses?.x ?? NaN) - plan.quiet };
+    const note = `start off by ${off.start.toFixed(2)} s, end by ${off.end.toFixed(2)} s, share of silence by ${off.quiet.toFixed(2)}`;
+    assert(Math.abs(off.start) < 0.3 && Math.abs(off.end) < 0.3 && Math.abs(off.quiet) < 0.15, note);
     return { page, problems, note };
   },
   async 'camera refusal is explained'() {

@@ -14,6 +14,8 @@ export interface Moment {
   start: number;
   /** The answer ended. */
   end: number;
+  /** Nobody was noticed talking, so the two times above are only a guess at where to look. */
+  guessed?: boolean;
 }
 
 export interface Measured {
@@ -308,9 +310,11 @@ export function measure(rec: Recorder, m: Moment, norms: Norms, detail?: number,
   // On faces under 70 pixels wide, lip reading was no better than chance.
   const near = clamp((median(rec.view('size', m.ask, m.end)) - 60) / 40, 0, 1);
   const seen = view > 0 ? 0.85 * near : 0;
-  out[surprise ? 'surprise' : 'delay'] = { x: Math.log(Math.max(0.15, m.start - m.ask)), rel: heard ? 1 : seen };
-  out.length = { x: Math.log(Math.max(0.2, long)), rel: heard ? 1 : seen };
-  if (heard) {
+  if (!m.guessed) {
+    out[surprise ? 'surprise' : 'delay'] = { x: Math.log(Math.max(0.15, m.start - m.ask)), rel: heard ? 1 : seen };
+    out.length = { x: Math.log(Math.max(0.2, long)), rel: heard ? 1 : seen };
+  }
+  if (heard && !m.guessed) {
     const talk = spans.reduce((a, s) => a + Math.max(0, Math.min(s.b, m.end) - Math.max(s.a, m.start)), 0);
     // A one-word answer has no room for a pause.
     out.pauses = { x: clamp(1 - talk / long, 0, 1), rel: clamp((long - 0.8) / 2.2, 0, 1) };

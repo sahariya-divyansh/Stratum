@@ -55,9 +55,9 @@ The scripts are in `real/`, and each says where its data comes from.
   On synthetic faces it was nearly perfect. On 17 real speakers it noticed 74% of their sentences. Real
   lips move about a third as much as the simulated ones did, and a mouth that slowly falls open varies a
   lot without saying anything. It now measures speed, and noticed all of them.
-- **Long pauses.** The watcher ended an answer after 1.4 seconds of silence. In real testimony 71% of
-  answers hold a longer pause than that, so speech that starts again within four seconds now belongs to
-  the same answer.
+- **Long pauses.** The watcher ended an answer after 1.4 seconds of silence. In recorded testimony 71% of
+  the clips hold a longer silence than that, though some of it falls before or after the answer. Speech
+  that starts again within four seconds now belongs to the same answer.
 - **Surprise questions.** They slow honest people down too. Compared with easy questions, the delay sign
   leaned deceptive for 93% of honest people. They now have a sign of their own, and an ordinary delay is
   shown but not counted, because prepared lies come out fast.

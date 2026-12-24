@@ -17,6 +17,7 @@ export class AnswerWatcher {
   private readonly floor: number;
   private readonly silence: number;
   private closed = false;
+  private guessed = false;
 
   constructor(ask: number, floor: number, silence = 1.4) {
     this.ask = ask;
@@ -27,7 +28,10 @@ export class AnswerWatcher {
   /** Ends the answer now, for people who speak without much lip movement. */
   close(now: number): void {
     this.closed = true;
-    if (!Number.isFinite(this.start)) this.start = Math.min(now, this.ask + 1);
+    if (!Number.isFinite(this.start)) {
+      this.start = Math.min(now, this.ask + 1);
+      this.guessed = true;
+    }
     if (!(this.end > this.start)) this.end = Math.max(this.start + 0.3, now);
     this.phase = 'settling';
   }
@@ -45,8 +49,8 @@ export class AnswerWatcher {
       const { spans } = speechIn(rec, this.ask, now, this.floor, this.silence);
       const first = spans[0];
       if (first) {
-        // In real testimony 7 answers in 10 hold a pause longer than `silence`, so speech that starts
-        // again is the same answer. A brief movement of the lips is not speech.
+        // Real testimony is full of silences longer than `silence`, so speech that starts again soon is
+        // the same answer. A brief movement of the lips is not speech.
         let end = first.b;
         for (const s of spans) if (s.a - end < AFTER && s.b - s.a > 0.5) end = Math.max(end, s.b);
         this.start = first.a;
@@ -55,6 +59,8 @@ export class AnswerWatcher {
       } else {
         // What looked like a word turned out not to be one.
         this.phase = 'waiting';
+        this.start = NaN;
+        this.end = NaN;
       }
     }
     if (this.phase === 'settling' && now - this.end >= AFTER) this.phase = 'done';
@@ -62,6 +68,6 @@ export class AnswerWatcher {
   }
 
   get moment(): Moment {
-    return { ask: this.ask, start: this.start, end: this.end };
+    return { ask: this.ask, start: this.start, end: this.end, ...(this.guessed ? { guessed: true } : {}) };
   }
 }
