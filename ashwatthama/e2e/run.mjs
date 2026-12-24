@@ -120,7 +120,7 @@ const checks = {
     const { page, problems } = await open('?cpu#/start', DESK, async (p) => {
       await p.addInitScript({ path: `${out}fake-camera.js` });
       await p.addInitScript(() => {
-        // A buzzer that sounds exactly when the pretend person's voice is on.
+        // A buzzer for the pretend person's voice, switched by the audio clock so a busy page can't smear it.
         const voice = () => {
           const ctx = new AudioContext();
           const buzz = new OscillatorNode(ctx, { type: 'sawtooth', frequency: 180 });
@@ -128,11 +128,15 @@ const checks = {
           const line = ctx.createMediaStreamDestination();
           buzz.connect(loud).connect(line);
           buzz.start();
-          setInterval(() => {
-            const { t, plan } = window.fake.who;
-            const on = plan?.talk.some((s) => t >= s.a && t < s.b);
-            loud.gain.setTargetAtTime(on ? 0.2 : 0.0005, ctx.currentTime, 0.004);
-          }, 10);
+          window.say = () => {
+            const plan = window.fake.who.ask({ lie: false, touchy: 0 });
+            const shift = window.fake.offset + ctx.currentTime - performance.now() / 1000;
+            for (const s of plan.talk) {
+              loud.gain.setTargetAtTime(0.2, s.a + shift, 0.004);
+              loud.gain.setTargetAtTime(0.0005, s.b + shift, 0.004);
+            }
+            return plan;
+          };
           return line.stream;
         };
         navigator.mediaDevices.getUserMedia = async (c) => {
@@ -152,14 +156,15 @@ const checks = {
     await page.click('#listen');
     await page.click('text=Use the front camera');
     await page.waitForSelector('.checks li:nth-child(1).ok', { timeout: 40000 });
-    await page.evaluate(() => window.fake.who.ask({ lie: false, touchy: 0 }));
+    await page.evaluate(() => void window.say());
     await page.waitForSelector('.checks li:nth-child(5).ok:text("Voice heard")', { timeout: 15000 });
-    await page.waitForTimeout(8000);
+    // Someone still talking when you tap has started answering, so let the first answer end.
+    await page.waitForFunction(() => window.fake.who.t > window.fake.who.plan.end + 3, null, { timeout: 40000 });
     await page.click('.button:text-is("Begin"):not([disabled])');
     await page.click('.ask .button.big');
     // Everything below is on the page's own clock, so slow test steps don't count as slow answers.
     const plan = await page.evaluate(() => {
-      const { talk, start, end } = window.fake.who.ask({ lie: false, touchy: 0 });
+      const { talk, start, end } = window.say();
       return { start: start + window.fake.offset, end: end + window.fake.offset, quiet: 1 - talk.reduce((a, s) => a + s.b - s.a, 0) / (end - start) };
     });
     await page.waitForSelector('.log li', { timeout: 40000 });
@@ -168,7 +173,7 @@ const checks = {
     const [a] = JSON.parse(await page.evaluate(() => window.saved.text())).answers;
     const off = { start: a.moment.start - plan.start, end: a.moment.end - plan.end, quiet: (a.features.pauses?.x ?? NaN) - plan.quiet };
     const note = `start off by ${off.start.toFixed(2)} s, end by ${off.end.toFixed(2)} s, share of silence by ${off.quiet.toFixed(2)}`;
-    assert(Math.abs(off.start) < 0.3 && Math.abs(off.end) < 0.3 && Math.abs(off.quiet) < 0.15, note);
+    assert(Math.abs(off.start) < 0.2 && Math.abs(off.end) < 0.2 && Math.abs(off.quiet) < 0.12, note);
     return { page, problems, note };
   },
   async 'camera refusal is explained'() {
