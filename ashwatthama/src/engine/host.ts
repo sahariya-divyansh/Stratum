@@ -13,6 +13,8 @@ export interface Answer {
   id: number;
   kind: AnswerKind;
   label: string;
+  /** The question couldn't have been prepared for. */
+  surprise: boolean;
   moment: Moment;
   features: Features;
   /** This answer alone. Null for answers used to learn from. */
@@ -43,7 +45,7 @@ export class EngineHost {
   private readonly live = new LiveReader();
   private norms: Norms | null = null;
   private watcher: AnswerWatcher | null = null;
-  private pending: { kind: AnswerKind; label: string } | null = null;
+  private pending: { kind: AnswerKind; label: string; surprise: boolean } | null = null;
   private readonly showings: Showing[] = [];
 
   /** When the last usable frame arrived. The recording's own clock stops when frames do. */
@@ -68,11 +70,11 @@ export class EngineHost {
   }
 
   /** The question has just ended; start watching for the answer. */
-  ask(kind: AnswerKind, label: string): void {
+  ask(kind: AnswerKind, label: string, surprise = false): void {
     // Refresh what "normal" looks like until the personal baseline is in place.
     if (!this.norms || this.answers.length < 4) this.norms = learnNorms(this.rec);
     this.watcher = new AnswerWatcher(this.rec.last, this.norms.lipFloor);
-    this.pending = { kind, label };
+    this.pending = { kind, label, surprise };
   }
 
   closeAnswer(): void {
@@ -92,7 +94,7 @@ export class EngineHost {
   finishAnswer(detail?: number): Answer {
     if (!this.watcher || !this.pending || !this.norms) throw new Error('No answer is under way');
     const moment = this.watcher.moment;
-    const features = measure(this.rec, moment, this.norms, detail);
+    const features = measure(this.rec, moment, this.norms, detail, this.pending.surprise);
     const answer: Answer = {
       id: this.answers.length,
       ...this.pending,

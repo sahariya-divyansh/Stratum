@@ -3,7 +3,7 @@ import { analyseBreath, lineLength } from '../src/engine/breath.ts';
 import { bandpass, gauss, mad, mean, median, normalCdf, resample, rng, shuffle, std } from '../src/engine/dsp.ts';
 import { findBlinks } from '../src/engine/eyes.ts';
 import { analysePulse, pulsePhase, pulseReliability } from '../src/engine/pulse.ts';
-import { findSpeech, lipFloor } from '../src/engine/speech.ts';
+import { findSpeech, findVoice, lipFloor, voiceLevels } from '../src/engine/speech.ts';
 
 const FPS = 30;
 const clock = (seconds: number): Float64Array => Float64Array.from({ length: seconds * FPS }, (_, i) => i / FPS);
@@ -122,6 +122,33 @@ describe('eyes and lips', () => {
   it('does not call closed eyes a blink', () => {
     const t = clock(10);
     expect(findBlinks(t, openness(t, [4], 1.5), new Float64Array(t.length))).toHaveLength(0);
+  });
+  // Real lips swing by about a hundredth of a face height, at 0.14 to 0.26 face heights a second.
+  const mutter = (x: number): number => 0.012 * Math.sin(27 * x);
+  it('hears someone who barely moves their lips', () => {
+    const t = clock(20);
+    const r = rng(5);
+    const lip = t.map((x) => 0.01 + (x > 6 && x < 9 ? mutter(x) : 0) + 0.0005 * gauss(r));
+    expect(findSpeech(t, lip, lipFloor(t, lip))).toHaveLength(1);
+  });
+  it('still hears someone who never stops talking', () => {
+    const t = clock(20);
+    const lip = t.map((x) => 0.02 + mutter(x));
+    expect(findSpeech(t, lip, lipFloor(t, lip))[0]!.b).toBeGreaterThan(19);
+  });
+  it('does not take a mouth that slowly falls open for speech', () => {
+    const t = clock(20);
+    const r = rng(6);
+    const lip = t.map((x) => 0.004 + 0.03 * Math.min(1, Math.max(0, (x - 8) / 3)) + 0.0005 * gauss(r));
+    expect(findSpeech(t, lip, lipFloor(t, lip))).toHaveLength(0);
+  });
+  it('times speech from loudness, ignoring knocks', () => {
+    const t = clock(20);
+    const r = rng(7);
+    const on = (x: number): boolean => (x > 5 && x < 8) || (x > 10 && x < 12) || (x > 15 && x < 15.05);
+    const db = t.map((x) => (on(x) ? -30 : -60) + 2 * gauss(r));
+    const spans = findVoice(t, db, voiceLevels(db), 0.3);
+    expect(spans.map((s) => [Math.round(s.a), Math.round(s.b)])).toEqual([[5, 8], [10, 12]]);
   });
   it('times speech from lip movement, keeping short pauses inside one answer', () => {
     const t = clock(20);

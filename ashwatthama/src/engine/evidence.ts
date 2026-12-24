@@ -20,6 +20,8 @@ export type CueId =
   | 'bursts'
   | 'head'
   | 'delay'
+  | 'surprise'
+  | 'pauses'
   | 'length'
   | 'sweat'
   | 'detail';
@@ -168,12 +170,38 @@ export const CUES: readonly Cue[] = [
     name: 'Pause before answering',
     up: 'they took longer than usual to start answering',
     down: 'they started answering faster than usual',
-    d: 0.18,
-    tau: 0.4,
-    touchy: 0.25,
-    scale: 0.45,
-    refs: ['sporer2006', 'depaulo2003', 'suchotzki2017'],
-    why: 'Making something up takes time. The effect fades or reverses when the lie was prepared, which is why surprise questions work better.',
+    d: 0,
+    tau: 0.35,
+    touchy: 0.4,
+    scale: 0.65,
+    refs: ['rosa2026', 'depaulo2003', 'sporer2006'],
+    why: 'Prepared lies come out fast and unprepared ones slowly, and a camera can’t know which it is looking at. So on ordinary questions this is shown and not counted.',
+  },
+  {
+    id: 'surprise',
+    channel: 'timing',
+    name: 'Pause before a surprise question',
+    up: 'they took longer than usual to answer a surprise question',
+    down: 'they answered a surprise question faster than usual',
+    d: 0.3,
+    tau: 0.35,
+    touchy: 0.3,
+    scale: 0.65,
+    refs: ['rosa2026', 'depaulo2003', 'suchotzki2017'],
+    why: 'Making something up takes time. When 60 people were asked questions they hadn’t expected, this alone ranked liars above honest people 67% of the time. Everyone slows down though, so it is only compared with surprise questions you know the answer to.',
+  },
+  {
+    id: 'pauses',
+    channel: 'timing',
+    name: 'Silence inside the answer',
+    up: 'they paused more than usual while answering',
+    down: 'they paused less than usual while answering',
+    d: 0.25,
+    tau: 0.35,
+    touchy: 0.2,
+    scale: 0.13,
+    refs: ['rahayu2026', 'depaulo2003'],
+    why: 'In 196 recorded testimonies, lies held more silence than the truth in 65% of matched answers. Older studies found no difference, so it counts for about half of that. Lips hide it, so it needs the microphone.',
   },
   {
     id: 'length',
@@ -184,9 +212,9 @@ export const CUES: readonly Cue[] = [
     d: -0.35,
     tau: 0.4,
     touchy: 0.2,
-    scale: 0.6,
-    refs: ['depaulo2003'],
-    why: 'Liars say less. This is one of the larger effects in the biggest review of the field.',
+    scale: 0.65,
+    refs: ['depaulo2003', 'rahayu2026'],
+    why: 'Liars say less. It is one of the larger effects in the biggest review of the field, and it held again in 2026: when 196 people answered the same question both ways, the lie was shorter 65% of the time.',
   },
   {
     id: 'sweat',

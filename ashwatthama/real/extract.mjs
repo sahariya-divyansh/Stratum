@@ -1,6 +1,6 @@
 // Runs video files through the app's face reader and saves the numbers it measures (never pictures).
 //
-//   node real/extract.mjs <folder of videos> <folder for results> [browsers side by side, 4]
+//   node real/extract.mjs <folder of videos> <folder for results> [browsers side by side, 4] [face points to keep, 13,14,…]
 //
 // Needs ffmpeg and Playwright. Built for the Real-life Trial dataset (Pérez-Rosas et al. 2015), which
 // you can download from the University of Michigan. It is not included here.
@@ -11,12 +11,13 @@ import { createRequire } from 'node:module';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const [folder, results, side = '4'] = process.argv.slice(2);
+const [folder, results, side = '4', keep = ''] = process.argv.slice(2);
+const points = keep ? keep.split(',').map(Number) : [];
 const root = fileURLToPath(new URL('..', import.meta.url));
 const { chromium } = createRequire(import.meta.url)('playwright');
 mkdirSync(results, { recursive: true });
 const videos = readdirSync(folder, { recursive: true })
-  .filter((f) => /\.(mp4|webm|mov)$/i.test(f))
+  .filter((f) => /\.(mp4|webm|mov|mpg|avi)$/i.test(f))
   .sort()
   .map((f) => join(folder, f))
   .filter((f) => !existsSync(join(results, `${basename(f)}.json`)));
@@ -56,7 +57,7 @@ await Promise.all(
     for (let file; (file = queue.shift()); ) {
       const s = shape(file);
       const url = `http://127.0.0.1:${frames.address().port}/${encodeURIComponent(JSON.stringify({ file, ...s }))}`;
-      const samples = await page.evaluate(([u, w, h, fps]) => window.extract(u, w, h, fps), [url, s.w, s.h, s.fps]);
+      const samples = await page.evaluate(([u, w, h, fps, p]) => window.extract(u, w, h, fps, p), [url, s.w, s.h, s.fps, points]);
       writeFileSync(join(results, `${basename(file)}.json`), JSON.stringify({ ...s, samples }));
       const seen = samples.filter((x) => x.ok).length;
       console.log(`${++done}/${videos.length} ${basename(file)}: ${samples.length} frames, face in ${Math.round((100 * seen) / samples.length)}%, ${Math.round((Date.now() - began) / 1000)} s so far`);

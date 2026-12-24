@@ -25,6 +25,12 @@ export interface Traits {
   /** Typical answer delay and length in seconds. */
   delay: number;
   length: number;
+  /** How many times longer a surprise question takes them, honest or not. */
+  stump: number;
+  /** Usual share of an answer that is silence. */
+  hush: number;
+  /** How fast their lips move while talking and at rest, in face heights a second. */
+  mouth: { talk: number; rest: number };
   /** How lying changes this person, in units of their own variation. Drawn around the evidence. */
   lie: Record<CueId, number>;
   /** How hiding knowledge changes this person per showing. */
@@ -84,6 +90,12 @@ export function drawTraits(r: Rng, strength = 1): Traits {
     tone: r(),
     delay: 0.75 * Math.exp(0.25 * gauss(r)),
     length: 3.6 * Math.exp(0.35 * gauss(r)),
+    // Honest people took 2.1 times as long over surprise questions as over control questions, and 1.4
+    // times over expected ones (rosa2026). The ratio of the two is what counts here.
+    stump: 1.5 * Math.exp(0.3 * gauss(r)),
+    hush: clamp(0.24 + 0.09 * gauss(r), 0.04, 0.5),
+    // Measured on 33 real speakers with word timings (real/speech.ts).
+    mouth: { talk: 0.2 * Math.exp(0.22 * gauss(r)), rest: clamp(0.01 * Math.exp(gauss(r)), 0.002, 0.055) },
     lie,
     hide,
     nerves: Math.exp(0.5 * gauss(r)),
@@ -174,12 +186,23 @@ export interface AskOptions {
   lie: boolean;
   /** How loaded the question is, 0 for small talk to 1 for an accusation. */
   touchy: number;
+  /** They couldn't have prepared for it. */
+  surprise?: boolean;
+}
+
+interface Stretch {
+  a: number;
+  b: number;
 }
 
 interface Plan {
   ask: number;
   start: number;
   end: number;
+  /** When the voice is on. */
+  talk: Stretch[];
+  /** When the lips move, which is not the same thing. */
+  lips: Stretch[];
   shift: Partial<Record<CueId, number>>;
 }
 
@@ -226,6 +249,8 @@ export class SimPerson {
   private glance: { until: number; x: number; y: number } | null = null;
   private burst: { at: number; dur: number; size: number; k: number } | null = null;
   private syllable = 0;
+  private readonly busy = new Drift(0.45, 0.5);
+  private readonly hum: number;
   private readonly sweatBumps: Bump[] = [];
 
   constructor(traits: Traits, room: Room, r: Rng) {
@@ -234,6 +259,7 @@ export class SimPerson {
     this.r = r;
     this.beat = r();
     this.breathPhase = r();
+    this.hum = -58 + 8 * r();
     this.truth = { hr: traits.hr, breath: traits.breath, blinks: [], speaking: false };
   }
 
@@ -248,13 +274,21 @@ export class SimPerson {
       s += o.touchy * T.nerves * (lean + c.touchy * gauss(r));
       shift[c.id] = s;
     }
+    const timed = o.surprise ? 'surprise' : 'delay';
     const delay =
-      T.delay * Math.exp(scaleOf('delay') * (0.9 * gauss(r) + shift.delay!));
+      T.delay * (o.surprise ? T.stump : 1) * Math.exp(scaleOf(timed) * (0.9 * gauss(r) + shift[timed]!));
     const length =
       T.length * Math.exp(scaleOf('length') * (0.9 * gauss(r) + shift.length!));
-    const start = this.t + clamp(delay, 0.2, 6);
-    const end = start + clamp(length, 0.5, 14);
-    this.plan = { ask: this.t, start, end, shift };
+    const start = this.t + clamp(delay, 0.2, 9);
+    const end = start + clamp(length, 0.5, 20);
+    const talk = this.phrases(start, end, clamp(T.hush + scaleOf('pauses') * (0.9 * gauss(r) + shift.pauses!), 0, 0.7));
+    // Lips part before the first sound and close after the last one, and in two pauses out of three
+    // they never stop.
+    const lips = talk.map((s) => ({ ...s }));
+    lips[0]!.a = Math.max(this.t + 0.05, lips[0]!.a + clamp(-0.08 + 0.25 * gauss(r), -0.6, 0.4));
+    lips[lips.length - 1]!.b += clamp(0.04 + 0.16 * gauss(r), -0.3, 0.5);
+    for (let i = 1; i < lips.length; i++) if (r() < 0.66) lips[i - 1]!.b = lips[i]!.a;
+    this.plan = { ask: this.t, start, end, talk, lips, shift };
     // Everyone's heart speeds up a little while talking; lying or nerves add to it.
     this.bumps.push({
       at: start - 0.3,
@@ -278,6 +312,35 @@ export class SimPerson {
       fall: 3.5,
     });
     return this.plan;
+  }
+
+  /** Breaks an answer into stretches of talk with pauses between them. */
+  private phrases(start: number, end: number, silence: number): Stretch[] {
+    const { r } = this;
+    const gaps: number[] = [];
+    let left = silence * (end - start);
+    while (left > 0.3) {
+      const g = Math.min(left, clamp(0.35 - 0.5 * Math.log(1 - r()), 0.35, 3));
+      gaps.push(g);
+      left -= g;
+    }
+    const talking = end - start - gaps.reduce((a, g) => a + g, 0);
+    while (gaps.length && talking / (gaps.length + 1) < 0.35) gaps.pop();
+    const cut = gaps.map(() => r()).sort((a, b) => a - b);
+    const total = end - start - gaps.reduce((a, g) => a + g, 0);
+    const out: Stretch[] = [];
+    let at = start;
+    let done = 0;
+    gaps.forEach((g, i) => {
+      const even = (i + 1) / (gaps.length + 1);
+      const upto = total * (0.5 * even + 0.5 * cut[i]!);
+      const b = at + Math.max(0.15, upto - done);
+      out.push({ a: at, b });
+      done += b - at;
+      at = b + g;
+    });
+    out.push({ a: at, b: Math.max(at + 0.2, end) });
+    return out;
   }
 
   /** An item appears in the hidden-knowledge test. `mine` marks the one being hidden. */
@@ -308,6 +371,14 @@ export class SimPerson {
   /** Skin conductance in microsiemens, for the optional sensor. */
   sweat(): number {
     return 4 + this.sweatBumps.reduce((a, b) => a + bumpAt(b, this.t), 0) + 0.004 * gauss(this.r);
+  }
+
+  /** Loudness at a microphone in decibels, for the optional sensor. */
+  voice(): number {
+    const { r, t } = this;
+    const on = this.plan?.talk.some((s) => t >= s.a && t < s.b);
+    // Closed consonants cut the sound for a moment, even mid-word.
+    return on && r() > 0.05 ? -30 + 5 * gauss(r) : this.hum + 1.5 * gauss(r);
   }
 
   step(): Sample {
@@ -425,10 +496,13 @@ export class SimPerson {
     }
     const flashOn = (k: number): number => (this.burst?.k === k ? flash : 0);
 
-    this.syllable += dt * 2 * Math.PI * (4.3 + 0.8 * Math.sin(t * 1.7));
-    const lip = speaking
-      ? 0.035 + 0.03 * Math.sin(this.syllable) + 0.012 * gauss(r)
-      : 0.003 + 0.0012 * gauss(r);
+    const pace = 4.3 + 0.8 * Math.sin(t * 1.7);
+    this.syllable += dt * 2 * Math.PI * pace;
+    const moving = p?.lips.some((s) => t >= s.a && t < s.b) ?? false;
+    const busy = Math.exp(this.busy.step(dt, r) - 0.1);
+    // A swing of size A at f cycles a second covers 4Af; steady noise at 30 frames a second, about 19 times its size.
+    const swing = moving ? (T.mouth.talk * busy) / (4 * pace) : 0;
+    const lip = 0.004 + swing * (1.3 + Math.sin(this.syllable)) + (T.mouth.rest / 19) * gauss(r);
     const still = near && !speaking;
     const afterwards = !!p && t >= p.end && t < p.end + 2;
     const s01 = (v: number): number => clamp(v + 0.012 * gauss(r), 0, 1);

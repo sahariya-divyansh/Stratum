@@ -47,6 +47,8 @@ const OTHER: Partial<Record<CueId, string>> = {
   brow: 'surprise at the question',
   head: 'getting comfortable',
   delay: 'a harder question',
+  surprise: 'a question that really was hard',
+  pauses: 'choosing words with care',
   length: 'a question that only needs a word',
   gaze: 'thinking',
   sweat: 'nerves, or a warm room',

@@ -140,7 +140,7 @@ describe('hidden word', () => {
 describe('advice', () => {
   it('asks for known answers first and again later', () => {
     expect(advise(0, 0, 0, null).kind).toBe('known');
-    expect(advise(4, 0, 0, null).kind).toBe('topic');
-    expect(advise(4, 4, 4, null).kind).toBe('known');
+    expect(advise(5, 0, 0, null).kind).toBe('topic');
+    expect(advise(5, 4, 4, null).kind).toBe('known');
   });
 });

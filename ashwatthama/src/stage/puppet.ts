@@ -71,7 +71,7 @@ export interface View {
 /** Writes 478 points (x, y, z in fractions of the frame, y down) into `out`. */
 export function pose(s: Sample, out: Float32Array, view: View = { w: 640, h: 480, cx: 0.5, cy: 0.47 }): void {
   const shut = Math.min(1, Math.max(0, (s.shut - 0.08) / 0.85));
-  const gap = s.lip * 17.6;
+  const gap = s.lip * 44;
   const yaw = (s.yaw * Math.PI) / 180;
   const pitch = (s.pitch * Math.PI) / 180;
   const roll = (s.roll * Math.PI) / 180;

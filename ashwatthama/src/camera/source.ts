@@ -18,6 +18,8 @@ export class SimSource implements Source {
   onFrame: Source['onFrame'] = null;
   /** Simulated finger sensor, on the same clock as the frames. */
   onSweat: ((t: number, x: number) => void) | null = null;
+  /** Simulated microphone, likewise. */
+  onVoice: ((t: number, x: number) => void) | null = null;
   private ticks = 0;
   readonly who: SimPerson;
   /** Runs this many times faster than real life. Only ever changed for testing. */
@@ -45,6 +47,7 @@ export class SimSource implements Source {
         this.debt -= step;
         this.emit(this.who.step());
         if (this.onSweat && ++this.ticks % 3 === 0) this.onSweat(this.who.t, this.who.sweat());
+        this.onVoice?.(this.who.t, this.who.voice());
       }
     };
     this.raf = requestAnimationFrame(tick);

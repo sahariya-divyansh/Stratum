@@ -5,7 +5,7 @@ import type { Channel } from './evidence.ts';
 import { findBursts, viewQuality } from './features.ts';
 import { analysePulse, PULSE_FS, pulsePhase, pulseReliability, type PulseAnalysis } from './pulse.ts';
 import type { Recorder } from './recorder.ts';
-import { findSpeech, lipFloor } from './speech.ts';
+import { lipFloor, speechIn } from './speech.ts';
 
 /** Something the engine just noticed. Drives the tree on screen; carries no judgement. */
 export interface Happening {
@@ -32,6 +32,8 @@ export interface Live {
   blinks: number;
   lastBlink: number;
   speaking: boolean;
+  /** A microphone is on and can tell the voice from the room. */
+  heard: boolean;
   view: number;
   fps: number;
   luma: number;
@@ -52,7 +54,7 @@ export class LiveReader {
   private breaths = 0;
   private breathRel = 0;
   private air = 0;
-  private floor = 0.002;
+  private floor = 0.02;
   private slowAt = -1;
   private readonly seen: Record<Channel, number> = {
     pulse: 0,
@@ -97,7 +99,7 @@ export class LiveReader {
     const m0 = Math.max(rec.first, t1 - 60);
     const blinks = findBlinks(rec.view('t', m0), rec.view('open', m0), rec.view('shut', m0));
     const s0 = t1 - 2.5;
-    const talk = findSpeech(rec.view('t', s0), rec.view('lip', s0), this.floor);
+    const { spans: talk, heard } = speechIn(rec, s0, t1, this.floor);
     const turn = rec.view('yaw', t1 - 3);
     let restless = 0;
     for (let i = 3; i < turn.length; i += 3) restless += Math.abs(turn[i]! - turn[i - 3]!);
@@ -123,6 +125,7 @@ export class LiveReader {
       blinks: blinks.length * (60 / Math.max(20, Math.min(60, span))),
       lastBlink: blinks.length ? blinks[blinks.length - 1]!.t : -1,
       speaking,
+      heard,
       view: viewQuality(rec, t1 - 2, t1 + 0.01),
       fps: rec.fps(),
       luma: median(rec.view('luma', t1 - 2)),

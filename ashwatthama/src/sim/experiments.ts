@@ -6,7 +6,7 @@ import { learnEffects } from '../engine/personal.ts';
 import { analysePulse } from '../engine/pulse.ts';
 import { drawRoom, type Room, type RoomKind, type Traits } from './person.ts';
 import { referenceHeartRate } from './reference.ts';
-import { askOne, hidden, interview, practice, sit, sitAgain, wait } from './session.ts';
+import { askOne, hidden, interview, practice, sit, sitAgain, wait, type Feeds } from './session.ts';
 
 /**
  * Every experiment is a function of a seed that returns one plain row, so runs can be split across
@@ -37,7 +37,7 @@ interface Setup {
   baselineTouchy?: number;
   topicTouchy?: number;
   drop?: readonly CueId[];
-  sensor?: boolean;
+  feeds?: Feeds;
 }
 
 const topicJob = (name: string, n: number, o: Setup = {}): Job => ({
@@ -54,7 +54,7 @@ const topicJob = (name: string, n: number, o: Setup = {}): Job => ({
       drop: o.drop ?? CAMERA_ONLY,
       ...(o.baselineTouchy !== undefined ? { baselineTouchy: o.baselineTouchy } : {}),
       ...(o.topicTouchy !== undefined ? { topicTouchy: o.topicTouchy } : {}),
-      ...(o.sensor ? { sensor: true } : {}),
+      ...(o.feeds ? { feeds: o.feeds } : {}),
     });
     return { lie, p: reading.p, verdict: reading.verdict, each: each.map((r) => r.p) };
   },
@@ -124,7 +124,10 @@ function averagePerson(): Baseline {
     wait(s, 20);
     const norms = learnNorms(s.rec);
     // Without a personal baseline there are no personal norms either.
-    known.push(askOne(s, { lie: false, touchy: 0.3 }, { ...norms, ...COMMON }));
+    known.push({
+      ...askOne(s, { lie: false, touchy: 0.3 }, { ...norms, ...COMMON }),
+      surprise: askOne(s, { lie: false, touchy: 0.3, surprise: true }, { ...norms, ...COMMON }).surprise!,
+    });
   }
   const b = buildBaseline(known);
   for (const c of CUES) {
@@ -157,8 +160,8 @@ const nobodyJob = (name: string, n: number): Job => ({
     const lie = i % 2 === 0;
     wait(s, 20);
     const norms = { ...learnNorms(s.rec), ...COMMON };
-    const f = Array.from({ length: 4 }, () => {
-      const x = askOne(s, { lie, touchy: 0.8 }, norms);
+    const f = Array.from({ length: 4 }, (_, k) => {
+      const x = askOne(s, { lie, touchy: 0.8, surprise: k % 2 === 1 }, norms);
       delete x.detail;
       return x;
     });
@@ -205,7 +208,8 @@ export const JOBS: readonly Job[] = [
   topicJob('interview', 1200),
   topicJob('interview.good', 500, { room: 'good' }),
   topicJob('interview.poor', 500, { room: 'poor' }),
-  topicJob('interview.sensors', 500, { drop: [], sensor: true }),
+  topicJob('interview.voice', 800, { feeds: { voice: true } }),
+  topicJob('interview.sensors', 500, { drop: [], feeds: { sweat: true, voice: true } }),
   topicJob('interview.long', 500, { baseline: 8, topic: 8 }),
   topicJob('strength.0', 800, { strength: 0 }),
   topicJob('strength.0.5', 500, { strength: 0.5 }),

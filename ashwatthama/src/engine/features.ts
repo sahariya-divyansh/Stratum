@@ -3,7 +3,7 @@ import { clamp, mad, mean, median, quantile, type Num } from './dsp.ts';
 import type { CueId } from './evidence.ts';
 import { countBetween, findBlinks, gazeAway } from './eyes.ts';
 import { analysePulse, pulseReliability } from './pulse.ts';
-import { lipFloor } from './speech.ts';
+import { lipFloor, speechIn } from './speech.ts';
 import type { Column, Recorder } from './recorder.ts';
 
 /** When things happened around one answer, in recorder time. */
@@ -187,8 +187,12 @@ function heartRise(
   };
 }
 
-/** Turns one answer into numbers. Uses only data between `ask - REST` and `end + AFTER + 3`. */
-export function measure(rec: Recorder, m: Moment, norms: Norms, detail?: number): Features {
+/**
+ * Turns one answer into numbers. Uses only data between `ask - REST` and `end + AFTER + 3`.
+ * `surprise` marks a question nobody could have prepared for. Those slow honest people down too, by
+ * about half again, so their delay is a sign of its own and never compared with easy questions.
+ */
+export function measure(rec: Recorder, m: Moment, norms: Norms, detail?: number, surprise = false): Features {
   const out: Features = {};
   const view = viewQuality(rec, m.ask, m.end);
   const from = Math.max(rec.first, m.ask - 25);
@@ -297,8 +301,20 @@ export function measure(rec: Recorder, m: Moment, norms: Norms, detail?: number)
     out.head = { x: Math.log(0.5 + s / c), rel: clamp(view * 1.2, 0, 1) };
   }
 
-  out.delay = { x: Math.log(Math.max(0.15, m.start - m.ask)), rel: view > 0 ? 0.9 : 0 };
-  out.length = { x: Math.log(Math.max(0.2, m.end - m.start)), rel: view > 0 ? 0.95 : 0 };
+  // Against word-by-word timings, lips place the start of speech within about 0.2 s and a microphone
+  // within 0.08 s (real/speech.ts).
+  const long = m.end - m.start;
+  const { spans, heard } = speechIn(rec, m.start - 0.1, m.end + 0.1, norms.lipFloor, 0.25);
+  // On faces under 70 pixels wide, lip reading was no better than chance.
+  const near = clamp((median(rec.view('size', m.ask, m.end)) - 60) / 40, 0, 1);
+  const seen = view > 0 ? 0.85 * near : 0;
+  out[surprise ? 'surprise' : 'delay'] = { x: Math.log(Math.max(0.15, m.start - m.ask)), rel: heard ? 1 : seen };
+  out.length = { x: Math.log(Math.max(0.2, long)), rel: heard ? 1 : seen };
+  if (heard) {
+    const talk = spans.reduce((a, s) => a + Math.max(0, Math.min(s.b, m.end) - Math.max(s.a, m.start)), 0);
+    // A one-word answer has no room for a pause.
+    out.pauses = { x: clamp(1 - talk / long, 0, 1), rel: clamp((long - 0.8) / 2.2, 0, 1) };
+  }
 
   const sweat = rec.extra.get(EXTRA.sweat);
   if (sweat) {

@@ -10,7 +10,7 @@
       else if (data.type === 'failed') reject(new Error(data.message));
       else {
         data.image.close();
-        waiting.shift()(data.sample);
+        waiting.shift()(data);
       }
     };
   });
@@ -18,7 +18,7 @@
   worker.postMessage({ type: 'init', wasm: at('/mediapipe/wasm'), model: at('/mediapipe/face_landmarker.task'), prefer: 'CPU' });
 
   let clock = 0;
-  window.extract = async (url, w, h, fps) => {
+  window.extract = async (url, w, h, fps, points = []) => {
     await ready;
     const size = w * h * 4;
     const reader = (await fetch(url)).body.getReader();
@@ -33,9 +33,11 @@
       const t = start + i / fps;
       const got = new Promise((r) => waiting.push(r));
       worker.postMessage({ type: 'frame', image, t }, [image]);
-      const s = await got;
+      const { sample: s, points: p } = await got;
       clock = t;
       out[i] = { ...s, t: i / fps, rgb: Array.from(s.rgb, (v) => +v.toFixed(3)) };
+      // Selected face points in pixels, for working out new measures.
+      if (points.length && p) out[i].points = points.map((k) => [p[3 * k] * w, p[3 * k + 1] * h, p[3 * k + 2] * w].map((v) => +v.toFixed(2)));
     };
     for (let n = 0; ; ) {
       const { value, done } = await reader.read();

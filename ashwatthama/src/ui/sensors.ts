@@ -20,7 +20,7 @@ const ADAPTER = `import type { SensorAdapter } from './types.ts';
 export const mySensor: SensorAdapter = {
   id: 'my-sensor',
   name: 'My sensor',
-  feed: 'sweat',                 // or 'heart'
+  feed: 'sweat',                 // or 'heart' or 'voice'
   unit: 'conductance',
   about: 'What it is and why it helps.',
   needs: 'What browser or cable it needs.',
@@ -48,13 +48,19 @@ export function sensors(rig: Rig, go: (r: string) => void): View {
       status.textContent = '';
       const job = hub.on.has(a.id) ? hub.disconnect(a) : hub.connect(a);
       job.catch((e: unknown) => {
-        status.textContent = e instanceof DOMException && e.name === 'NotFoundError' ? 'Nothing was chosen. Turn the sensor on, then try again.' : 'It didn’t connect. Check that it is on and not in use by another app.';
+        const name = e instanceof DOMException ? e.name : '';
+        status.textContent =
+          name === 'NotFoundError'
+            ? 'Nothing was chosen. Turn the sensor on, then try again.'
+            : name === 'NotAllowedError'
+              ? 'The browser blocked it. Allow it from the icon beside the web address, then try again.'
+              : 'It didn’t connect. Check that it is on and not in use by another app.';
       });
     });
     off.push(hub.onChange(paint));
     off.push(
       hub.listen((from, v) => {
-        if (from.id === a.id) value.textContent = v < 20 ? v.toFixed(2) : String(Math.round(v));
+        if (from.id === a.id) value.textContent = Math.abs(v) < 20 ? v.toFixed(2) : String(Math.round(v)).replace('-', '−');
       }),
     );
     paint();
@@ -89,9 +95,9 @@ export function sensors(rig: Rig, go: (r: string) => void): View {
     'main',
     { class: 'page' },
     h('h1', {}, 'Add a sensor'),
-    h('p', { class: 'page-lead' }, 'The camera is enough to start. A sensor on the skin is steadier than any camera, and it plugs into the same engine. Connect one here, then run any test.'),
+    h('p', { class: 'page-lead' }, 'The camera is enough to start. The microphone is the easiest thing to add, and a sensor on the skin is steadier than any camera. Connect one here, then run any test.'),
     h('ul', { class: 'sensor-list' }, ...ADAPTERS.map(card)),
-    h('label', { class: 'agree', for: 'pretend' }, pretend, h('span', {}, 'Give simulated people a pretend finger sensor, to see what it adds')),
+    h('label', { class: 'agree', for: 'pretend' }, pretend, h('span', {}, 'Give simulated people a pretend microphone and finger sensor, to see what they add')),
     h('section', {},
       h('h2', {}, 'Build the finger sensor'),
       h('p', {}, 'You need an Arduino or similar board and a Grove GSR module or any copy of it. Put the two electrodes on neighbouring fingers of one hand, load this sketch, and plug the board into the computer.'),

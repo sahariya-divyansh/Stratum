@@ -2,7 +2,8 @@ import { CameraError, CameraSource, type CameraProblem } from '../camera/camera.
 import { SimSource, type Source } from '../camera/source.ts';
 import type { Live } from '../engine/live.ts';
 import type { Channel } from '../engine/evidence.ts';
-import { attachSensors } from '../sensors/index.ts';
+import { attachSensors, hub } from '../sensors/index.ts';
+import { hearVideo, microphone } from '../sensors/microphone.ts';
 import { h, type Kid } from './dom.ts';
 import type { View } from './landing.ts';
 import { Readouts } from './readouts.ts';
@@ -47,7 +48,7 @@ const TESTS: { mode: Mode; name: string; what: string; time: string }[] = [
   {
     mode: 'interview',
     name: 'Interview someone',
-    what: 'Ask your own questions. It needs four answers you know are true before it says anything.',
+    what: 'Ask your own questions. Start with five you know the answers to, so it can learn what honest looks like on them.',
     time: 'As long as you like.',
   },
 ];
@@ -133,6 +134,8 @@ export function session(rig: Rig, go: (route: string) => void): View {
     place('camera');
     const status = h('p', { class: 'setup-status', role: 'status' });
     const agree = h('input', { type: 'checkbox', id: 'agree' });
+    const listen = h('input', { type: 'checkbox', id: 'listen' });
+    listen.checked = hub.on.has(microphone.id);
     const pickFile = h('input', { type: 'file', accept: 'video/*', hidden: true });
     const buttons = h('div', { class: 'actions' });
     const intro: Record<Mode, string> = {
@@ -165,6 +168,13 @@ export function session(rig: Rig, go: (route: string) => void): View {
         return;
       }
       void stayAwake();
+      if (listen.checked && !source.simulated && !hub.on.has(microphone.id)) {
+        // Refused or missing: carry on, and time answers from the lips.
+        await hub.connect(microphone).then(
+          () => leave.signal.addEventListener('abort', () => void hub.disconnect(microphone)),
+          () => undefined,
+        );
+      }
       check(mode, source);
     };
     const pretend = (): Source => {
@@ -203,6 +213,9 @@ export function session(rig: Rig, go: (route: string) => void): View {
         h('button', { class: 'back', onClick: choose }, 'All tests'),
         h('h2', { tabindex: -1 }, TESTS.find((t) => t.mode === mode)!.name),
         h('p', {}, intro[mode]),
+        mode !== 'hidden' &&
+          microphone.supported() &&
+          h('label', { class: 'agree', for: 'listen' }, listen, h('span', {}, 'Listen too. Sound times answers far better than lips do, and only loudness is measured')),
         mode === 'interview' &&
           h('label', { class: 'agree', for: 'agree' }, agree, h('span', {}, 'They know this is running and agreed to it')),
         status,
@@ -231,6 +244,7 @@ export function session(rig: Rig, go: (route: string) => void): View {
     };
     const film = source instanceof CameraSource && source.recorded ? source.video : null;
     film?.classList.add('film');
+    const voice = !!film || (!source.simulated && hub.on.has(microphone.id)) ? h('li', {}, 'Listening for a voice') : null;
     const begin = h('button', { class: 'button', disabled: true }, 'Begin');
     const stop = rig.onLive((l: Live) => {
       set(items.face, l.face, l.face ? 'Face found' : 'No face in view');
@@ -254,10 +268,16 @@ export function session(rig: Rig, go: (route: string) => void): View {
                 : 'Pulse is faint. You can begin, but it will count for less',
         );
       }
+      if (voice) set(voice, l.heard || null, l.heard ? 'Voice heard' : film ? 'Listening for a voice' : 'Say something, so it can hear you');
       begin.disabled = !l.face;
     });
     leave.signal.addEventListener('abort', stop);
-    const sensors = attachSensors(rig.engine, source);
+    const plugged = attachSensors(rig.engine, source);
+    const sound = film ? hearVideo(film, rig.engine) : null;
+    const sensors = (): void => {
+      plugged();
+      sound?.();
+    };
     leave.signal.addEventListener('abort', sensors);
     begin.addEventListener('click', () => {
       stop();
@@ -294,7 +314,7 @@ export function session(rig: Rig, go: (route: string) => void): View {
         h('button', { class: 'back', onClick: choose }, 'All tests'),
         h('h2', { tabindex: -1 }, source.simulated ? 'Simulated person ready' : film ? 'Play a few seconds' : 'Get comfortable'),
         film,
-        h('ul', { class: 'checks' }, ...Object.values(items)),
+        h('ul', { class: 'checks' }, ...Object.values(items), voice),
         h('div', { class: 'actions' }, begin),
       ),
     );

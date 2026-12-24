@@ -72,6 +72,10 @@ export const REFERENCES: readonly Reference[] = [
   // Machines as lie detectors
   R('speth2021', 'Speth, Vance, Czajka, Bowyer, Wright, Flynn', 2021, 'Deception detection and remote physiological monitoring: a dataset and baseline experimental results', 'IJCB', 'https://arxiv.org/abs/2106.06583', 'full'),
   R('perezrosas2015', 'Pérez-Rosas, Abouelenien, Mihalcea, Burzo', 2015, 'Deception detection using real-life trial data', 'ACM International Conference on Multimodal Interaction', 'https://doi.org/10.1145/2818346.2820758'),
+  R('rosa2026', 'Rosa, Melis, Sartori, Zangrossi', 2026, 'Detecting deception in event narratives: response latencies and error rates to unexpected questions (dataset)', 'Zenodo', 'https://doi.org/10.5281/zenodo.23689425'),
+  R('rahayu2026', 'Rahayu, Fatichah, Yuniarti, Probowati, Kusnanti', 2026, 'Indonesian deception detection dataset of video-based testimonial (dataset)', 'Zenodo', 'https://doi.org/10.5281/zenodo.24387696'),
+  R('grid2006', 'Cooke, Barker, Cunningham, Shao', 2006, 'An audio-visual corpus for speech perception and automatic speech recognition', 'Journal of the Acoustical Society of America', 'https://doi.org/10.5281/zenodo.3625687'),
+  R('avbook2023', 'Varano, Guilleminot, Reichenbach', 2023, 'AVbook, a high-frame-rate corpus of narrative audiovisual speech for investigating multimodal speech perception', 'Journal of the Acoustical Society of America', 'https://doi.org/10.1121/10.0019460'),
   R('chi2026', 'CHI extended abstract', 2026, 'Lie to Me: investigating remote deception detection through rPPG and LLM analysis', 'CHI 2026', 'https://doi.org/10.1145/3772363.3798519'),
   R('svc2026', 'Zhu and colleagues', 2026, 'SVC 2026: the second multimodal deception detection challenge', 'arXiv', 'https://arxiv.org/abs/2604.05748', 'full'),
   R('guo2024', 'Guo and colleagues', 2024, 'Benchmarking cross-domain audio-visual deception detection', 'arXiv', 'https://arxiv.org/abs/2405.06995', 'full'),

@@ -2,7 +2,7 @@ import { CameraSource } from '../camera/camera.ts';
 import { CUES } from '../engine/evidence.ts';
 import type { Answer } from '../engine/host.ts';
 import type { Reading } from '../engine/fusion.ts';
-import { advise } from '../engine/strategist.ts';
+import { WARM_UP, advise } from '../engine/strategist.ts';
 import { h, pct } from './dom.ts';
 import { recall } from './memory.ts';
 import type { Readouts } from './readouts.ts';
@@ -39,6 +39,7 @@ export async function runInterview(s: Sitting, readouts: Readouts | null): Promi
   const text = h('input', { type: 'text', class: 'ask-text', placeholder: 'Write the question down (optional)', maxlength: 160, 'aria-label': 'Question' });
   const known = h('button', { class: 'seg', 'aria-pressed': true }, 'I know the answer');
   const topic = h('button', { class: 'seg', 'aria-pressed': false }, 'I want to find out');
+  const sudden = h('input', { type: 'checkbox', id: 'sudden' });
   const main = h('button', { class: 'button big' });
   const state = h('p', { class: 'ask-state', role: 'status' });
   const slider = h('input', { type: 'range', min: 0, max: 10, step: 1, value: 5, id: 'detail' });
@@ -66,6 +67,7 @@ export async function runInterview(s: Sitting, readouts: Readouts | null): Promi
     example.textContent = `“${a.example}”`;
     why.textContent = a.why;
     choose(a.kind);
+    sudden.checked = a.surprise;
   };
 
   const paint = (): void => {
@@ -73,7 +75,7 @@ export async function runInterview(s: Sitting, readouts: Readouts | null): Promi
     wheel.set(r && !r.blocked ? r.p : null);
     const nKnown = answers.filter((a) => a.kind === 'known').length;
     reading.replaceChildren(
-      h('p', { class: 'reading-head' }, r ? headline(r) : nKnown < 3 ? 'Learning their normal' : 'Ready for a real question'),
+      h('p', { class: 'reading-head' }, r ? headline(r) : nKnown < WARM_UP ? 'Learning their normal' : 'Ready for a real question'),
       h('p', { class: 'reading-sure' }, r ? strength(r) : `${nKnown} known ${nKnown === 1 ? 'answer' : 'answers'} so far`),
       ...(r && !r.blocked
         ? [
@@ -116,6 +118,7 @@ export async function runInterview(s: Sitting, readouts: Readouts | null): Promi
       { class: 'panel ask' },
       film ?? h('div', { class: 'ask-tip' }, tip, example, why),
       h('div', { class: 'segs', role: 'group', 'aria-label': 'Do you already know the answer?' }, known, topic),
+      h('label', { class: 'agree', for: 'sudden' }, sudden, h('span', {}, 'They couldn’t have prepared for this')),
       text,
       main,
       state,
@@ -153,11 +156,12 @@ export async function runInterview(s: Sitting, readouts: Readouts | null): Promi
     const label = text.value.trim() || (kind === 'known' ? 'A question with a known answer' : `Question ${answers.length + 1}`);
     detail = undefined;
     slider.value = '5';
-    await rig.call('ask', kind, label);
+    const surprise = sudden.checked;
+    await rig.call('ask', kind, label, surprise);
     if (s.sim) {
       // The simulated suspect lies about roughly half of what you really want to know.
       simLying = kind === 'topic' && Math.random() < 0.5;
-      s.sim.who.ask({ lie: simLying, touchy: kind === 'known' ? 0.3 : 0.7 });
+      s.sim.who.ask({ lie: simLying, touchy: kind === 'known' ? 0.3 : 0.7, surprise });
     }
     main.textContent = 'They’ve finished answering';
     const close = (): void => void rig.call('closeAnswer');

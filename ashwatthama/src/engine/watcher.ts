@@ -1,6 +1,6 @@
 import type { Moment } from './features.ts';
 import { AFTER } from './features.ts';
-import { findSpeech } from './speech.ts';
+import { speechIn } from './speech.ts';
 import type { Recorder } from './recorder.ts';
 
 export type Phase = 'waiting' | 'speaking' | 'settling' | 'done';
@@ -42,13 +42,19 @@ export class AnswerWatcher {
     if (this.phase === 'done') return this.phase;
     const now = rec.last;
     if (!this.closed) {
-      const t = rec.view('t', this.ask, now);
-      const spans = findSpeech(t, rec.view('lip', this.ask, now), this.floor, this.silence);
+      const { spans } = speechIn(rec, this.ask, now, this.floor, this.silence);
       const first = spans[0];
       if (first) {
+        // In real testimony 7 answers in 10 hold a pause longer than `silence`, so speech that starts
+        // again is the same answer. A brief movement of the lips is not speech.
+        let end = first.b;
+        for (const s of spans) if (s.a - end < AFTER && s.b - s.a > 0.5) end = Math.max(end, s.b);
         this.start = first.a;
-        this.end = first.b;
-        this.phase = now - first.b > this.silence ? 'settling' : 'speaking';
+        this.end = end;
+        this.phase = now - end > this.silence ? 'settling' : 'speaking';
+      } else {
+        // What looked like a word turned out not to be one.
+        this.phase = 'waiting';
       }
     }
     if (this.phase === 'settling' && now - this.end >= AFTER) this.phase = 'done';

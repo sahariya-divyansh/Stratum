@@ -54,14 +54,35 @@ describe('a whole sitting', () => {
       run(plan.end - who.t + 7);
       expect(host.watch()!.phase).toBe('done');
       const a = host.finishAnswer();
-      expect(Math.abs(a.moment.start - plan.start)).toBeLessThan(0.35);
-      expect(Math.abs(a.moment.end - plan.end)).toBeLessThan(0.45);
+      // Lips part before the voice starts and close after it stops, so this is as close as lips get.
+      expect(Math.abs(a.moment.start - plan.lips[0]!.a)).toBeLessThan(0.3);
+      expect(Math.abs(a.moment.end - plan.lips.at(-1)!.b)).toBeLessThan(0.4);
       if (kind === 'topic') expect(a.together!.blocked).toBeNull();
       else expect(a.together).toBeNull();
     }
-    const live = host.readLive(-1);
-    expect(Math.abs(live.bpm - who.truth.hr)).toBeLessThan(8);
-    expect(live.face).toBe(true);
+    expect(host.readLive(-1).face).toBe(true);
+  });
+  it('shows the right pulse, or says it is unsure', () => {
+    let sure = 0;
+    let wrong = 0;
+    for (let seed = 1; seed <= 14; seed++) {
+      const host = new EngineHost();
+      const who = person(seed);
+      let read = 0;
+      while (who.t < 45) {
+        host.push(who.step());
+        if (who.t - read > 0.5) {
+          read = who.t;
+          host.readLive(-1);
+        }
+      }
+      const live = host.readLive(-1);
+      if (live.pulseRel <= 0.3) continue;
+      sure++;
+      if (Math.abs(live.bpm - who.truth.hr) > 8) wrong++;
+    }
+    expect(sure).toBeGreaterThan(6);
+    expect(wrong).toBeLessThan(2);
   });
   it('can be ended by hand when lips barely move', () => {
     const host = new EngineHost();
@@ -82,6 +103,65 @@ describe('a whole sitting', () => {
     rec.push({ ...s, t: s.t + 1, ok: false });
     expect(rec.n).toBe(1);
     expect(rec.missed).toBe(1);
+  });
+});
+
+describe('timing an answer', () => {
+  /** Runs one question past a person and returns what the engine made of it. */
+  const ask = (seed: number, o: { surprise?: boolean; voice?: boolean } = {}) => {
+    const host = new EngineHost();
+    const who = person(seed);
+    const run = (s: number): void => {
+      for (const end = who.t + s; who.t < end; ) {
+        host.push(who.step());
+        if (o.voice) host.extra('voice', who.t, who.voice());
+      }
+    };
+    run(20);
+    host.ask('known', 'q', o.surprise);
+    const plan = who.ask({ lie: false, touchy: 0, surprise: o.surprise ?? false });
+    run(plan.end - who.t + 7);
+    host.watch();
+    return { plan, answer: host.finishAnswer() };
+  };
+  it('keeps surprise questions apart from ordinary ones', () => {
+    const plain = ask(21).answer.features;
+    const sudden = ask(21, { surprise: true }).answer.features;
+    expect(plain.delay).toBeDefined();
+    expect(plain.surprise).toBeUndefined();
+    expect(sudden.surprise).toBeDefined();
+    expect(sudden.delay).toBeUndefined();
+  });
+  it('times by ear when there is a microphone, and only then counts pauses', () => {
+    let measured = 0;
+    for (let seed = 30; seed < 42; seed++) {
+      const { plan, answer } = ask(seed, { voice: true });
+      expect(Math.abs(answer.moment.start - plan.start)).toBeLessThan(0.12);
+      expect(Math.abs(answer.moment.end - plan.end)).toBeLessThan(0.12);
+      const long = plan.end - plan.start;
+      const quiet = 1 - plan.talk.reduce((a, s) => a + s.b - s.a, 0) / long;
+      if (long < 2) continue;
+      measured++;
+      expect(Math.abs(answer.features.pauses!.x - quiet)).toBeLessThan(0.12);
+    }
+    expect(measured).toBeGreaterThan(5);
+    expect(ask(30).answer.features.pauses).toBeUndefined();
+  });
+  it('goes back to the lips when the microphone hears nothing', () => {
+    const host = new EngineHost();
+    const who = person(8);
+    const run = (s: number): void => {
+      for (const end = who.t + s; who.t < end; ) {
+        host.push(who.step());
+        host.extra('voice', who.t, -90);
+      }
+    };
+    run(20);
+    host.ask('known', 'muted');
+    const plan = who.ask({ lie: false, touchy: 0 });
+    run(plan.end - who.t + 7);
+    expect(host.watch()!.phase).toBe('done');
+    expect(host.finishAnswer().features.pauses).toBeUndefined();
   });
 });
 
