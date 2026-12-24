@@ -1,4 +1,5 @@
 import data from '../data/results.json' with { type: 'json' };
+import real from '../data/real.json' with { type: 'json' };
 import type { Results, Share, TopicSummary } from '../sim/summary.ts';
 import { dots, honesty, type DotRow } from './charts.ts';
 import { h, pct } from './dom.ts';
@@ -10,6 +11,11 @@ const T = results.topics;
 const row = (name: string, value: Share | undefined, extra: Partial<DotRow> = {}): DotRow[] => (value ? [{ name, value, ...extra }] : []);
 const speaks = (t: TopicSummary | undefined): string =>
   t ? `It gave a verdict ${pct(t.speaks.p)} of the time and was right in ${pct(t.right.p)} of those.` : '';
+
+/** Real recordings. Order as saved by real/score.ts: textbook, learned on new people, learned with overlap. */
+const [plain, fresh, leaky] = real.results.map(
+  (r): Share => ({ p: r.accuracy, lo: r.accuracyRange[0]!, hi: r.accuracyRange[1]!, n: real.clips }),
+) as [Share, Share, Share];
 
 const COIN = [
   { at: 0.5, name: 'Coin flip' },
@@ -33,16 +39,45 @@ export function accuracy(rig: Rig, go: (r: string) => void): View {
     h(
       'p',
       { class: 'page-lead' },
-      `On its own, about ${pct(main.accuracy.p)}. After a practice round with the same person, about ${pct(taught.after.accuracy.p)}. The hidden-word test picks the right word out of six ${pct(hid.found.p)} of the time.`,
+      `On recordings of real people lying in court, no better than a coin flip. On simulated people, about ${pct(main.accuracy.p)}, or ${pct(taught.after.accuracy.p)} after practising with the same person.`,
     ),
     h(
       'p',
       { class: 'page-warn' },
-      `These come from ${results.people.toLocaleString('en')} simulated people, not real ones. They show that the software does what it should in a world built from published research. They can’t show that it catches real lies. The only real test is the practice round on you.`,
+      'So treat every reading as a guess. The simulations show that the software does what it should in a world built from published research. The real recordings show how far that world is from ours.',
     ),
 
     h('section', {},
-      h('h2', {}, 'Interviews'),
+      h('h2', {}, 'On real lies'),
+      h(
+        'p',
+        {},
+        `The University of Michigan collected 121 clips of court testimony, labelled lie or truth by how the cases ended. Each frame went through the same face reader this app uses, and ${real.clips} clips showed a face well enough to measure. The analysis was fixed before any result was seen.`,
+      ),
+      dots(
+        [
+          { name: 'Published signs, nothing learned', value: plain, lead: true },
+          { name: 'Learned, tested on new people', value: fresh, lead: true },
+          { name: 'Learned, same people in both halves', value: leaky, more: 'Not a fair test: it can recognise the speaker.' },
+        ],
+        { min: 0.3, max: 1, marks: COIN.slice(0, 1), label: 'Accuracy on real court testimony', of: 'court clips' },
+      ),
+      h(
+        'p',
+        { class: 'aside' },
+        `The last row is how many impressive claims are made. When the same speakers appear in training and testing, the score climbs to ${pct(leaky.p)}, because it is partly recognising people. On people it has never seen, that falls to ${pct(fresh.p)}.`,
+      ),
+      h(
+        'p',
+        { class: 'aside' },
+        `This was harder than using the app. There were no known-true answers to compare with, television video hid the pulse in all but ${real.pulse} clips, and a verdict isn’t always the truth. But it is the only test on real lies so far, and it found nothing.`,
+      ),
+    ),
+
+    h('p', { class: 'page-divide' }, `Everything below comes from ${results.people.toLocaleString('en')} simulated people.`),
+
+    h('section', {},
+      h('h2', {}, 'Interviews, simulated'),
       h('p', {}, 'Each simulated person gives five answers known to be true, then four to a real question. Half of them lie. The dot is how often it lands on the right side when forced to choose.'),
       dots(
         [
@@ -63,7 +98,7 @@ export function accuracy(rig: Rig, go: (r: string) => void): View {
     ),
 
     h('section', {},
-      h('h2', {}, 'The hidden word'),
+      h('h2', {}, 'The hidden word, simulated'),
       h('p', {}, 'Six words, one of them secret. Guessing gets 17%.'),
       dots(
         [

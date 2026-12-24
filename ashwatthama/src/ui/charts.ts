@@ -38,7 +38,11 @@ function hover(el: Element, text: () => string): void {
 const range = (v: Share): string => `${pct(v.lo)} to ${pct(v.hi)}`;
 
 /** Horizontal dots with ranges. Every value is printed, so the chart also reads as a list. */
-export function dots(rows: readonly DotRow[], o: { min: number; max: number; marks: readonly Mark[]; label: string }): HTMLElement {
+export function dots(
+  rows: readonly DotRow[],
+  o: { min: number; max: number; marks: readonly Mark[]; label: string; of?: string },
+): HTMLElement {
+  const of = o.of ?? 'simulated people';
   const x = (v: number): string => `${(100 * (v - o.min)) / (o.max - o.min)}%`;
   return h(
     'div',
@@ -51,11 +55,11 @@ export function dots(rows: readonly DotRow[], o: { min: number; max: number; mar
     ...rows.map((r) => {
       const track = h(
         'span',
-        { class: 'dots-track', role: 'cell', tabindex: 0, 'aria-label': `${pct(r.value.p)}, range ${range(r.value)}, ${r.value.n} simulated people` },
+        { class: 'dots-track', role: 'cell', tabindex: 0, 'aria-label': `${pct(r.value.p)}, range ${range(r.value)}, ${r.value.n} ${of}` },
         h('i', { class: 'dots-range', style: { left: x(Math.max(o.min, r.value.lo)), right: `calc(100% - ${x(Math.min(o.max, r.value.hi))})` } }),
         h('i', { class: 'dots-dot', style: { left: x(r.value.p) } }),
       );
-      hover(track, () => `${r.name}: ${pct(r.value.p)}. 95% range ${range(r.value)}, from ${r.value.n.toLocaleString('en')} simulated people.${r.more ? ` ${r.more}` : ''}`);
+      hover(track, () => `${r.name}: ${pct(r.value.p)}. 95% range ${range(r.value)}, from ${r.value.n.toLocaleString('en')} ${of}.${r.more ? ` ${r.more}` : ''}`);
       return h('div', { class: `dots-row${r.lead ? ' is-lead' : ''}`, role: 'row' }, h('span', { class: 'dots-name', role: 'rowheader' }, r.name), track, h('b', { role: 'cell' }, pct(r.value.p)));
     }),
   );

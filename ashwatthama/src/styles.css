@@ -976,6 +976,14 @@ a {
   padding-left: 18px;
   border-left: 3px solid var(--sindoor);
 }
+.page-divide {
+  margin-top: clamp(64px, 9vw, 120px);
+  padding-top: 18px;
+  border-top: 1.3px solid var(--ghee);
+  max-width: 1000px;
+  font-size: 20px;
+  color: var(--ghee);
+}
 .page section {
   margin-top: clamp(64px, 9vw, 120px);
   max-width: 1000px;

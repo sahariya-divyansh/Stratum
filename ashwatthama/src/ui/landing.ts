@@ -1,3 +1,4 @@
+import real from '../data/real.json' with { type: 'json' };
 import { CUES, type Channel } from '../engine/evidence.ts';
 import { INK } from '../stage/palette.ts';
 import { Demo } from './demo.ts';
@@ -97,7 +98,7 @@ export function landing(rig: Rig, go: (route: string) => void): View {
     'section',
     { class: 'limits' },
     h('h2', {}, 'What it can’t do'),
-    h('p', { class: 'intro' }, 'People spot lies about 54% of the time. The best AI in a 2026 international challenge reached 71% on faces it had never seen, and second place got 58%. Nobody has solved this, and neither have I.'),
+    h('p', { class: 'intro' }, `People spot lies about 54% of the time. The best AI in a 2026 international challenge reached 71% on faces it had never seen, and second place got 58%. On ${real.clips} clips of real court testimony, this tool did no better than a coin flip.`),
     h('p', { class: 'intro' }, 'Treat a reading as a hunch worth a second question. Don’t use it to decide about someone’s job, relationship or freedom, and only point it at people who said yes.'),
     h('div', { class: 'actions' }, h('button', { class: 'button quiet', onClick: () => go('research') }, 'Read the research')),
   );

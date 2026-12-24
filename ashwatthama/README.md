@@ -7,10 +7,10 @@ says so when it can't tell. It runs entirely in the browser: no server, no accou
 
 ![A simulated person being questioned on the landing page](docs/images/hero.jpg)
 
-> **Read this first.** Nobody can reliably detect lies from a face, and this can't either. People
-> manage about 54%. The best system in a 2026 international challenge reached 71% on new faces. This
-> is a research toy with honest numbers. Don't use it to decide about anyone's job, relationship or
-> freedom, and only point it at people who agreed.
+> **Read this first.** Nobody can reliably detect lies from a face, and this can't either. On real court
+> recordings it did no better than guessing. People manage about 54%, and the best system in a 2026
+> international challenge reached 71% on new faces. This is a research toy with honest numbers. Don't use
+> it to decide about anyone's job, relationship or freedom, and only point it at people who agreed.
 
 ## What it does
 
@@ -30,7 +30,20 @@ be added, and new sensors take one small file.
 ## How accurate is it?
 
 <!-- results -->
-Measured on 15,500 simulated people. Ranges are 95% confidence.
+**On real lies, no better than a coin flip.** 121 clips of court testimony from the
+[Real-life Trial dataset](https://doi.org/10.1145/2818346.2820758) went through the app's own face reader.
+108 showed a face well enough to measure. The analysis was committed before any result was seen.
+
+| Real court testimony | Right side of a coin flip |
+|---|---|
+| Published signs, nothing learned | 46% (38 to 57) |
+| Learned, tested on people it never met | 55% (48 to 65) |
+| Learned, same people in training and testing (not a fair test) | 69% (52 to 80) |
+
+It was a harder test than using the app: no known-true answers to compare with, a pulse in only 3 clips,
+and verdicts that are not always the truth. It is still the only test on real lies so far.
+
+**On simulated people, better than that.** Measured on 15,500 simulated people. Ranges are 95% confidence.
 
 | Interview, 5 known answers and 4 real ones | Right side of a coin flip | Gives a verdict | Right when it does | Honest people flagged |
 |---|---|---|---|---|
@@ -52,10 +65,10 @@ Measured on 15,500 simulated people. Ranges are 95% confidence.
 With no word in mind at all, it called a standout 4% of the time. The design target is 5%.
 <!-- /results -->
 
-**These people are simulated.** The numbers show that the software does what it should in a world built
-from published research, with cameras tuned to make the same pulse errors real ones do. They don't show
-that it catches real lies. The practice test on your own face is the only real check, and it tells you
-how often luck would have done as well.
+The simulated numbers show that the software does what it should in a world built from published research,
+with cameras tuned to make the same pulse errors real ones do. They don't show that it catches real lies.
+The practice test on your own face is the check that matters to you, and it says how often luck would have
+done as well.
 
 The camera path is tested separately. A synthetic face with a known pulse and known blinks is drawn as
 video and fed through Google's face model in a real browser. Over two 45-second runs, average pulse error
@@ -82,6 +95,7 @@ npm run e2e:truth             # scores the camera path against a synthetic face
 npm run simulate              # every accuracy experiment, 10 to 15 minutes on 4 cores
 npm run simulate -- --quick   # a tenth of it
 npm run docs                  # rewrites RESEARCH.md and the numbers above
+node real/extract.mjs …       # measures your own folder of videos; real/score.ts scores them
 ```
 
 ## Read more

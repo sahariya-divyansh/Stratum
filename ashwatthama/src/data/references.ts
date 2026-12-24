@@ -71,6 +71,7 @@ export const REFERENCES: readonly Reference[] = [
   R('soukupova2016', 'Soukupová, Čech', 2016, 'Real-time eye blink detection using facial landmarks', 'Computer Vision Winter Workshop', 'https://vision.fe.uni-lj.si/cvww2016/proceedings/papers/05.pdf'),
   // Machines as lie detectors
   R('speth2021', 'Speth, Vance, Czajka, Bowyer, Wright, Flynn', 2021, 'Deception detection and remote physiological monitoring: a dataset and baseline experimental results', 'IJCB', 'https://arxiv.org/abs/2106.06583', 'full'),
+  R('perezrosas2015', 'Pérez-Rosas, Abouelenien, Mihalcea, Burzo', 2015, 'Deception detection using real-life trial data', 'ACM International Conference on Multimodal Interaction', 'https://doi.org/10.1145/2818346.2820758'),
   R('chi2026', 'CHI extended abstract', 2026, 'Lie to Me: investigating remote deception detection through rPPG and LLM analysis', 'CHI 2026', 'https://doi.org/10.1145/3772363.3798519'),
   R('svc2026', 'Zhu and colleagues', 2026, 'SVC 2026: the second multimodal deception detection challenge', 'arXiv', 'https://arxiv.org/abs/2604.05748', 'full'),
   R('guo2024', 'Guo and colleagues', 2024, 'Benchmarking cross-domain audio-visual deception detection', 'arXiv', 'https://arxiv.org/abs/2405.06995', 'full'),
